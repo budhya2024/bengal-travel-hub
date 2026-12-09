@@ -77,7 +77,7 @@ export default function ServicesSection() {
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="border-y border-slate-200/70 bg-white py-14 sm:py-18"
+      className="bg-white py-8 sm:py-14"
     >
       <div className="container">
         {/* Header Row */}

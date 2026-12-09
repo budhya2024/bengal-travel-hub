@@ -102,7 +102,7 @@ export default function TestimonialsSection() {
   return (
     <section
       aria-labelledby="testimonials-heading"
-      className="border-t border-slate-200/70 bg-[#F8FAFC] py-14 sm:py-16"
+      className="bg-[#F8FAFC] py-8 sm:py-14"
     >
       <div className="container">
         {/* Header + Google Rating Summary */}

@@ -198,7 +198,7 @@ export default function FleetLandingPage() {
         <section
           id="fleet"
           aria-labelledby="fleet-heading"
-          className="container pt-10 pb-14 sm:pt-12 sm:pb-18"
+          className="container py-8 sm:py-14"
         >
           <div className="mb-8 flex flex-col justify-between gap-3 sm:mb-10 sm:flex-row sm:items-end">
             <div>
@@ -232,7 +232,7 @@ export default function FleetLandingPage() {
         <ServicesSection />
 
         {/* How Booking Enquiry Works */}
-        <section className="bg-blue-950 py-12 text-white sm:py-16">
+        <section className="bg-blue-950 py-8 text-white sm:py-14">
           <div className="container">
             <div className="text-center">
               <p className="text-xs font-semibold uppercase tracking-widest text-white/90">
@@ -292,7 +292,7 @@ export default function FleetLandingPage() {
         <TestimonialsSection />
 
         {/* Latest Travel Stories Preview */}
-        <section className="border-t border-slate-200/70 bg-white py-14 sm:py-18">
+        <section className="bg-white py-8 sm:py-14">
           <div className="container">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
@@ -301,13 +301,7 @@ export default function FleetLandingPage() {
                   Latest guides &amp; trip tips
                 </h2>
               </div>
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700"
-              >
-                View all articles
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
+
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2">

@@ -64,7 +64,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className={`border-t border-slate-200/70 py-8 sm:py-16 ${isHome ? "bg-[#F8FAFC]" : "bg-white"
+      className={`py-8 sm:py-14 ${isHome ? "bg-[#F8FAFC]" : "bg-white"
         }`}
     >
       <div className="container">

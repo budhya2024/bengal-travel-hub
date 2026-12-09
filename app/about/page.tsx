@@ -71,8 +71,8 @@ export default function AboutPage() {
 
       <main className="flex-1">
         {/* Intro Section */}
-        <section className="border-b border-slate-200/70 bg-white">
-          <div className="container py-12 sm:py-14">
+        <section className="bg-white">
+          <div className="container py-8 sm:py-14">
             <div className="max-w-3xl">
               <p className="section-tagline">About Us</p>
               <h1 className="page-heading mt-2.5">
@@ -94,7 +94,7 @@ export default function AboutPage() {
         </section>
 
         {/* Three Pillars */}
-        <section className="container py-12 sm:py-16">
+        <section className="container py-8 sm:py-14">
           <div className="max-w-2xl">
             <h2 className="section-heading">How We Care for Every Trip</h2>
             <p className="section-description">
@@ -129,7 +129,7 @@ export default function AboutPage() {
         {/* Why Choose Us Section */}
         <section
           aria-labelledby="why-choose-heading"
-          className="bg-white py-12 sm:py-16"
+          className="bg-white py-8 sm:py-14"
         >
           <div className="container">
             <div className="max-w-2xl">

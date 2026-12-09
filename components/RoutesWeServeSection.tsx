@@ -1,31 +1,42 @@
-import Link from "next/link";
-import { ArrowRightIcon, MapPinIcon } from "./Icons";
+import { MapPinIcon } from "./Icons";
 
 export const ROUTES_DESTINATIONS = [
   "Kolkata City",
   "Kolkata Airport",
   "Salt Lake & New Town",
+  "Howrah",
   "Darjeeling",
   "Kurseong",
   "Kalimpong",
   "Mirik",
   "Lava",
+  "Lolegaon",
+  "Rishyap",
+  "Sillery Gaon",
   "Siliguri",
   "Dooars",
   "Gorumara",
   "Lataguri",
+  "Jaldapara",
+  "Buxa",
+  "Cooch Behar",
   "Shantiniketan",
   "Bolpur",
+  "Tarapith",
   "Digha",
   "Mandarmani",
   "Tajpur",
   "Shankarpur",
   "Sundarbans",
   "Bakkhali",
+  "Gangasagar",
+  "Taki",
   "Murshidabad",
   "Bishnupur",
   "Mayapur",
   "Purulia",
+  "Mukutmanipur",
+  "Jhargram",
 ] as const;
 
 interface RoutesWeServeSectionProps {
@@ -40,57 +51,33 @@ export default function RoutesWeServeSection({
   return (
     <section
       aria-labelledby="routes-we-serve-heading"
-      className={
-        isHome
-          ? "border-t border-slate-200/70 bg-white py-14 sm:py-16"
-          : "container py-12 sm:py-16"
-      }
+      className={isHome ? "bg-white py-8 sm:py-14" : "py-8 sm:py-14"}
     >
-      <div className={isHome ? "container" : undefined}>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="section-tagline">Routes We Serve</p>
-            <h2 id="routes-we-serve-heading" className="section-heading">
-              From city boulevards to Himalayan tea estates
-            </h2>
-            <p className="section-description">
-              Our fleet supports daily local rides as well as multi-day family
-              tours across popular destinations in West Bengal.
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                href="/#fleet"
-                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700"
-              >
-                Browse Vehicles
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/blog"
-                className="inline-flex items-center rounded-lg border border-blue-950/25 bg-white px-5 py-2.5 text-sm font-medium text-blue-950 transition-colors hover:bg-blue-50/70"
-              >
-                Read Travel Guides
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 lg:border-l lg:border-slate-200/80 lg:pl-8">
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-3.5 sm:grid-cols-3">
-              {ROUTES_DESTINATIONS.map((place) => (
-                <li
-                  key={place}
-                  className="flex items-center gap-2.5 text-sm font-medium text-blue-950"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-                    <MapPinIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <span>{place}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="container">
+        <div className="max-w-2xl">
+          <p className="section-tagline">Routes We Serve</p>
+          <h2 id="routes-we-serve-heading" className="section-heading">
+            From city boulevards to Himalayan tea estates
+          </h2>
+          <p className="section-description">
+            Our fleet supports daily local rides as well as multi-day family
+            tours across popular destinations in West Bengal.
+          </p>
         </div>
+
+        <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-3.5 sm:mt-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {ROUTES_DESTINATIONS.map((place) => (
+            <li
+              key={place}
+              className="flex items-center gap-2.5 text-sm font-medium text-blue-950"
+            >
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <MapPinIcon className="h-3.5 w-3.5" />
+              </span>
+              <span>{place}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
