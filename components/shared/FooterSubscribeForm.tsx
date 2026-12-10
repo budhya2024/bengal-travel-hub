@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { addSubscriberRecord } from "@/lib/adminStore";
 import { getValidationBorderClass, isValidEmail } from "@/lib/validation";
 
 export default function FooterSubscribeForm() {
@@ -18,6 +19,7 @@ export default function FooterSubscribeForm() {
     }
 
     setError(null);
+    addSubscriberRecord(email, "Footer");
     setSubscribed(true);
   };
 

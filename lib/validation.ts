@@ -28,3 +28,13 @@ export function getValidationBorderClass(
     ? "border-green-600 focus:border-green-600"
     : defaultBorder;
 }
+
+/** Open the native date picker when the user clicks anywhere on the input. */
+export function openDatePicker(input: HTMLInputElement | null): void {
+  if (!input) return;
+  try {
+    input.showPicker?.();
+  } catch {
+    // Fallback cleanly when the browser restricts programmatic picker calls.
+  }
+}

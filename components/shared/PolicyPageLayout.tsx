@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Footer from "./Footer";
-import Header from "./Header";
-import { ArrowRightIcon, MailIcon, PhoneIcon } from "./Icons";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
+import { ArrowRightIcon, MailIcon, PhoneIcon } from "@/components/shared/Icons";
 
 export interface PolicySection {
   id: string;

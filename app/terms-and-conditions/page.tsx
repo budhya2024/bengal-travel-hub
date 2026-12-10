@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PolicyPageLayout, { PolicySection } from "@/components/PolicyPageLayout";
+import PolicyPageLayout, { PolicySection } from "@/components/shared/PolicyPageLayout";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions — Bengal Traveller Hub",

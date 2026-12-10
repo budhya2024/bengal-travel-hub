@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import BlogListClient from "@/components/BlogListClient";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import BlogListClient from "@/components/blog/BlogListClient";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
 import { BLOG_POSTS } from "@/lib/blog";
 
 export const metadata: Metadata = {

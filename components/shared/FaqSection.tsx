@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSiteData } from "@/lib/adminStore";
 
 interface FaqItem {
   id: string;
@@ -52,6 +53,7 @@ interface FaqSectionProps {
 }
 
 export default function FaqSection({ variant = "home" }: FaqSectionProps) {
+  const [data] = useSiteData();
   const [openId, setOpenId] = useState<string | null>(FAQS[0].id);
 
   const toggleItem = (id: string) => {
@@ -85,7 +87,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
 
         {/* Accordion Dropdown List */}
         <div className="mx-auto max-w-4xl space-y-3">
-          {FAQS.map((item) => {
+          {data.faqs.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
             const buttonId = `faq-button-${item.id}`;

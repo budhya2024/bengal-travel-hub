@@ -1,4 +1,4 @@
-import FleetLandingPage from "@/components/FleetLandingPage";
+import FleetLandingPage from "@/components/home/FleetLandingPage";
 
 export default function Home() {
   return <FleetLandingPage />;

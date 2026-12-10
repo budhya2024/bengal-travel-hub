@@ -1,4 +1,4 @@
-import { StarIcon } from "./Icons";
+import { StarIcon } from "@/components/shared/Icons";
 
 interface GoogleReview {
   id: string;

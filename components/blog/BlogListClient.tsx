@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BlogPost } from "@/lib/blog";
-import { ArrowRightIcon } from "./Icons";
+import { ArrowRightIcon } from "@/components/shared/Icons";
 
 interface BlogListClientProps {
   posts: BlogPost[];

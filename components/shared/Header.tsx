@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarCheck, Phone } from "lucide-react";
-import BookingEnquiryModal from "./BookingEnquiryModal";
-import { CarBrandIcon, CloseIcon, MenuIcon } from "./Icons";
+import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
+import { CarBrandIcon, CloseIcon, MenuIcon } from "@/components/shared/Icons";
 
 interface HeaderProps {
   onOpenEnquiry?: () => void;

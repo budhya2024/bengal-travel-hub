@@ -1,6 +1,6 @@
 import Link from "next/link";
-import FooterSubscribeForm from "./FooterSubscribeForm";
-import { CarBrandIcon, MailIcon, MapPinIcon, PhoneIcon } from "./Icons";
+import FooterSubscribeForm from "@/components/shared/FooterSubscribeForm";
+import { CarBrandIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/shared/Icons";
 
 const SOCIAL_LINKS = [
   {

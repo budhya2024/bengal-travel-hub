@@ -3,12 +3,14 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Fuel, Gauge, ShieldCheck, Users } from "lucide-react";
+import { useSiteData } from "@/lib/adminStore";
 import { CARS, Car } from "@/lib/cars";
-import BookingEnquiryForm from "./BookingEnquiryForm";
-import BookingEnquiryModal from "./BookingEnquiryModal";
-import CarCard from "./CarCard";
-import Footer from "./Footer";
-import Header from "./Header";
+import BookingEnquiryForm from "@/components/shared/BookingEnquiryForm";
+import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
+import CarCard from "@/components/cars/CarCard";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -16,22 +18,31 @@ import {
   FuelIcon,
   TransmissionIcon,
   UsersIcon,
-} from "./Icons";
+} from "@/components/shared/Icons";
 
 interface CarDetailViewProps {
   car: Car;
 }
 
 export default function CarDetailView({ car }: CarDetailViewProps) {
+  const [siteData] = useSiteData();
+  const liveCar = siteData.cars.find((c) => c.slug === car.slug) ?? car;
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [enquiryCar, setEnquiryCar] = useState<Car>(car);
+  const [enquiryIntent, setEnquiryIntent] = useState<"booking" | "callback">(
+    "booking"
+  );
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
 
   const activeImage = car.images[activeImageIndex] ?? car.images[0];
   const otherCars = CARS.filter((item) => item.slug !== car.slug).slice(0, 3);
 
-  const openEnquiryForCar = (targetCar: Car) => {
+  const openEnquiryForCar = (
+    targetCar: Car,
+    intent: "booking" | "callback" = "booking"
+  ) => {
     setEnquiryCar(targetCar);
+    setEnquiryIntent(intent);
     setIsEnquiryOpen(true);
   };
 
@@ -55,7 +66,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
           <div className="lg:col-span-7">
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-stretch sm:gap-4 lg:h-full">
               {/* Vertical Thumbnail Strip on Left (Desktop/Tablet) / Bottom Row (Mobile) */}
-              <div className="grid grid-cols-5 gap-2 sm:grid-cols-1 sm:grid-rows-5 sm:gap-2.5 sm:w-24 sm:shrink-0 md:w-28 sm:h-[420px] lg:h-full lg:min-h-[480px]">
+              <div className="grid grid-cols-5 gap-2 sm:grid-cols-1 sm:grid-rows-5 sm:gap-2.5 sm:w-24 sm:shrink-0 md:w-28 sm:h-[400px] lg:h-full lg:min-h-[430px]">
                 {car.images.map((image, idx) => {
                   const isSelected = idx === activeImageIndex;
                   return (
@@ -84,7 +95,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
               </div>
 
               {/* Main Large Photo matching Booking Form height */}
-              <div className="relative aspect-[16/10] min-h-[240px] w-full overflow-hidden rounded-sm border border-slate-200 bg-slate-100 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.08)] sm:aspect-auto sm:flex-1 sm:h-[420px] lg:h-full lg:min-h-[480px]">
+              <div className="relative aspect-[16/10] min-h-[240px] w-full overflow-hidden rounded-sm border border-slate-200 bg-slate-100 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.08)] sm:aspect-auto sm:flex-1 sm:h-[400px] lg:h-full lg:min-h-[430px]">
                 <Image
                   src={activeImage.src}
                   alt={activeImage.alt}
@@ -200,6 +211,70 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
           </div>
         </section>
 
+        {/* Why Choose This Car Section */}
+        <section
+          aria-labelledby="why-choose-car-heading"
+          className="mt-8 rounded-sm border border-slate-200 bg-white p-6 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] sm:p-8"
+        >
+          <p className="section-tagline">Why Choose This Car</p>
+          <h2 id="why-choose-car-heading" className="section-heading">
+            Why travel in the {car.name}
+          </h2>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(liveCar.whyChoose && liveCar.whyChoose.length > 0
+              ? liveCar.whyChoose.map((item, idx) => ({
+                  ...item,
+                  icon: [Users, Gauge, Fuel, ShieldCheck][idx % 4],
+                }))
+              : [
+                  {
+                    title: `${liveCar.seatingCapacity} Cabin Space`,
+                    description:
+                      "Comfortable seating and practical luggage room for family trips, airport pickups, and outstation drives.",
+                    icon: Users,
+                  },
+                  {
+                    title: `${liveCar.transmission} Handling`,
+                    description:
+                      "Smooth, dependable drive quality across Kolkata city roads, coastal highways, and Bengal hill routes.",
+                    icon: Gauge,
+                  },
+                  {
+                    title: `${liveCar.fuelType} Efficiency`,
+                    description:
+                      "Well-tuned performance with reliable cooling AC for both short city rides and multi-day tours.",
+                    icon: Fuel,
+                  },
+                  {
+                    title: "Inspected & Ready",
+                    description:
+                      "Sanitized interior, GPS navigation, and Bluetooth audio checked before every dispatch.",
+                    icon: ShieldCheck,
+                  },
+                ]
+            ).map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-sm border border-slate-200/80 bg-[#F8FAFC] p-5"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-3.5 text-base font-bold tracking-tight text-blue-950">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         {/* More Cars Section */}
         <section className="mt-16 border-t border-slate-200/80 pt-12">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -221,7 +296,10 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
               <CarCard
                 key={item.slug}
                 car={item}
-                onBookNow={openEnquiryForCar}
+                onBookNow={(selected) => openEnquiryForCar(selected, "booking")}
+                onCallBack={(selected) =>
+                  openEnquiryForCar(selected, "callback")
+                }
               />
             ))}
           </div>
@@ -234,6 +312,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
         car={enquiryCar}
         isOpen={isEnquiryOpen}
         onClose={() => setIsEnquiryOpen(false)}
+        intent={enquiryIntent}
       />
     </div>
   );

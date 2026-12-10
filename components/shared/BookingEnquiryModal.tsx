@@ -2,22 +2,26 @@
 
 import { useEffect } from "react";
 import { Car } from "@/lib/cars";
-import BookingEnquiryForm from "./BookingEnquiryForm";
-import { CloseIcon } from "./Icons";
+import BookingEnquiryForm from "@/components/shared/BookingEnquiryForm";
+import { CloseIcon } from "@/components/shared/Icons";
 
 interface BookingEnquiryModalProps {
   car: Car | null;
   isOpen: boolean;
   onClose: () => void;
+  intent?: "booking" | "callback";
 }
 
 function BookingEnquiryDialogContent({
   car,
   onClose,
+  intent = "booking",
 }: {
   car: Car | null;
   onClose: () => void;
+  intent?: "booking" | "callback";
 }) {
+  const isCallback = intent === "callback";
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -59,17 +63,29 @@ function BookingEnquiryDialogContent({
 
           <div className="pr-8">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-red-600">
-              {car ? `${car.name} · ${car.seatingCapacity}` : "Quick Reservation"}
+              {car ? `${car.name} · ${car.seatingCapacity}` : ""}
             </p>
             <h2
               id="enquiry-modal-title"
               className="mt-1 text-xl font-bold tracking-tight text-blue-950"
             >
-              Booking Enquiry
+              {isCallback ? "Request a Call Back" : "Booking Enquiry"}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Share your trip details below and our Kolkata desk will reach out
-              shortly to confirm availability.
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+              {isCallback ? (
+                <>
+                  Share your details below for a quick callback, or call{" "}
+                  <a
+                    href="tel:+919830045678"
+                    className="font-semibold text-blue-950 underline hover:text-red-600"
+                  >
+                    +91 98300 45678
+                  </a>
+                  .
+                </>
+              ) : (
+                "Share your trip details below and our Kolkata desk will reach out shortly to confirm availability."
+              )}
             </p>
           </div>
         </div>
@@ -80,7 +96,7 @@ function BookingEnquiryDialogContent({
             car={car}
             onDone={onClose}
             doneLabel="Done"
-            submitLabel="Send Enquiry"
+            submitLabel={isCallback ? "Request Call Back" : "Send Enquiry"}
           />
         </div>
       </div>
@@ -92,14 +108,16 @@ export default function BookingEnquiryModal({
   car,
   isOpen,
   onClose,
+  intent = "booking",
 }: BookingEnquiryModalProps) {
   if (!isOpen) return null;
 
   return (
     <BookingEnquiryDialogContent
-      key={car?.slug ?? "general"}
+      key={`${car?.slug ?? "general"}-${intent}`}
       car={car}
       onClose={onClose}
+      intent={intent}
     />
   );
 }

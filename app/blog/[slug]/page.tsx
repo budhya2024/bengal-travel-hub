@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, Clock } from "lucide-react";
-import BlogSidebar from "@/components/BlogSidebar";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/Icons";
+import BlogSidebar from "@/components/blog/BlogSidebar";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/shared/Icons";
 import { BLOG_POSTS, getBlogPostBySlug } from "@/lib/blog";
 
 export function generateStaticParams() {

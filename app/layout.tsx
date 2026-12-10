@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import FloatingContactButtons from "@/components/shared/FloatingContactButtons";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-red-100 selection:text-blue-950">
         {children}
+        <FloatingContactButtons />
       </body>
     </html>
   );

@@ -1,4 +1,7 @@
-import { MapPinIcon } from "./Icons";
+"use client";
+
+import { useSiteData } from "@/lib/adminStore";
+import { MapPinIcon } from "@/components/shared/Icons";
 
 export const ROUTES_DESTINATIONS = [
   "Kolkata City",
@@ -46,6 +49,7 @@ interface RoutesWeServeSectionProps {
 export default function RoutesWeServeSection({
   variant = "home",
 }: RoutesWeServeSectionProps) {
+  const [data] = useSiteData();
   const isHome = variant === "home";
 
   return (
@@ -66,7 +70,7 @@ export default function RoutesWeServeSection({
         </div>
 
         <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-3.5 sm:mt-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {ROUTES_DESTINATIONS.map((place) => (
+          {data.routes.map((place) => (
             <li
               key={place}
               className="flex items-center gap-2.5 text-sm font-medium text-blue-950"

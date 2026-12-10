@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Mail, MessageSquare, Phone, Tag, User } from "lucide-react";
+import { addContactMessageRecord } from "@/lib/adminStore";
 import {
   getValidationBorderClass,
   hasText,
@@ -9,7 +10,7 @@ import {
   isValidPhone,
   sanitizePhoneInput,
 } from "@/lib/validation";
-import { ArrowRightIcon, CheckIcon } from "./Icons";
+import { ArrowRightIcon, CheckIcon } from "@/components/shared/Icons";
 
 interface ContactFormState {
   fullName: string;
@@ -31,7 +32,7 @@ const CONTACT_LABEL_CLASS =
   "flex items-center gap-1.5 text-xs font-medium text-slate-500";
 
 const CONTACT_INPUT_BASE =
-  "mt-1.5 w-full rounded-sm border bg-white px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:outline-none focus:ring-0";
+  "h-[46px] w-full rounded-sm border bg-white px-3.5 text-sm leading-normal text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:outline-none focus:ring-0";
 
 export default function ContactForm() {
   const [form, setForm] = useState<ContactFormState>(INITIAL_STATE);
@@ -55,6 +56,14 @@ export default function ContactForm() {
 
     setError(null);
     const refId = `MSG-${Math.floor(100000 + Math.random() * 900000)}`;
+    addContactMessageRecord({
+      id: refId,
+      fullName: form.fullName.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    });
     setSubmittedRef(refId);
   };
 
@@ -98,13 +107,11 @@ export default function ContactForm() {
   return (
     <div className="overflow-hidden rounded-sm border border-slate-200 bg-white shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)]">
       <div className="border-b border-slate-200 bg-slate-50/70 px-6 py-5 sm:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-red-600">
-          Direct Travel Desk
-        </p>
+
         <h2 className="mt-1 text-xl font-bold tracking-tight text-blue-950">
           Send Us a Message
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+        <p className="mt-1 text-sm leading-relaxed text-slate-500">
           Tell us about your travel dates, seating preference, or route
           questions.
         </p>
@@ -129,7 +136,7 @@ export default function ContactForm() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, fullName: e.target.value }))
               }
-              className={`${CONTACT_INPUT_BASE} ${getValidationBorderClass(isNameOk)}`}
+              className={`mt-1.5 ${CONTACT_INPUT_BASE} ${getValidationBorderClass(isNameOk)}`}
             />
           </div>
           <div>
@@ -153,7 +160,7 @@ export default function ContactForm() {
                     phone: sanitizePhoneInput(e.target.value),
                   }))
                 }
-                className={`${CONTACT_INPUT_BASE} mt-0 pr-9 ${getValidationBorderClass(isPhoneOk)}`}
+                className={`${CONTACT_INPUT_BASE} pr-9 ${getValidationBorderClass(isPhoneOk)}`}
               />
               {isPhoneOk && (
                 <span
@@ -182,7 +189,7 @@ export default function ContactForm() {
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, email: e.target.value }))
                 }
-                className={`${CONTACT_INPUT_BASE} mt-0 pr-9 ${getValidationBorderClass(isEmailOk)}`}
+                className={`${CONTACT_INPUT_BASE} pr-9 ${getValidationBorderClass(isEmailOk)}`}
               />
               {isEmailOk && (
                 <span
@@ -207,7 +214,7 @@ export default function ContactForm() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, subject: e.target.value }))
               }
-              className={`${CONTACT_INPUT_BASE} ${getValidationBorderClass(isSubjectOk)}`}
+              className={`mt-1.5 ${CONTACT_INPUT_BASE} ${getValidationBorderClass(isSubjectOk)}`}
             />
           </div>
         </div>
@@ -226,7 +233,7 @@ export default function ContactForm() {
             onChange={(e) =>
               setForm((prev) => ({ ...prev, message: e.target.value }))
             }
-            className={`${CONTACT_INPUT_BASE} ${getValidationBorderClass(isMessageOk)}`}
+            className={`mt-1.5 w-full rounded-sm border bg-white px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:outline-none focus:ring-0 ${getValidationBorderClass(isMessageOk)}`}
           />
         </div>
 

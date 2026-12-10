@@ -16,6 +16,7 @@ export interface Car {
   transmission: TransmissionType;
   keyFeatures: string[];
   allFeatures: string[];
+  whyChoose?: { title: string; description: string }[];
   description: string;
   images: CarImage[];
 }

@@ -5,6 +5,10 @@ export interface BlogPost {
   publishedAt: string;
   readTime: string;
   excerpt: string;
+  tags?: string[];
+  metaTitle?: string;
+  metaDescription?: string;
+  status?: "Published" | "Draft";
   image: {
     src: string;
     alt: string;

@@ -9,29 +9,29 @@ import {
   CheckCircle2,
   Headset,
   KeyRound,
-  Search,
   Smile,
   Star,
 } from "lucide-react";
+import { useSiteData } from "@/lib/adminStore";
 import { BLOG_POSTS } from "@/lib/blog";
 import { CARS, Car } from "@/lib/cars";
-import BookingEnquiryModal from "./BookingEnquiryModal";
-import CarCard from "./CarCard";
-import FaqSection from "./FaqSection";
-import Footer from "./Footer";
-import Header from "./Header";
-import HeroEnquiryForm from "./HeroEnquiryForm";
-import RoutesWeServeSection from "./RoutesWeServeSection";
-import ServicesSection from "./ServicesSection";
-import TestimonialsSection from "./TestimonialsSection";
-import { ArrowRightIcon } from "./Icons";
+import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
+import CarCard from "@/components/cars/CarCard";
+import FaqSection from "@/components/shared/FaqSection";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
+import HeroEnquiryForm from "@/components/home/HeroEnquiryForm";
+import RoutesWeServeSection from "@/components/shared/RoutesWeServeSection";
+import ServicesSection from "@/components/home/ServicesSection";
+import TestimonialsSection from "@/components/shared/TestimonialsSection";
+import { ArrowRightIcon } from "@/components/shared/Icons";
 
 const ENQUIRY_STEPS = [
   {
     step: "Step 1",
-    title: "Search",
-    description: "Choose your location, dates, and vehicle.",
-    icon: Search,
+    title: "Find Your Car",
+    description: "Browse our curated fleet and pick the right ride.",
+    icon: CarFront,
   },
   {
     step: "Step 2",
@@ -42,7 +42,7 @@ const ENQUIRY_STEPS = [
   {
     step: "Step 3",
     title: "Pick Up",
-    description: "Pick up your car at the airport with ease.",
+    description: "Meet your car at Kolkata Airport or city pickup.",
     icon: KeyRound,
   },
   {
@@ -77,20 +77,35 @@ const TRUST_STATS = [
 ];
 
 export default function FleetLandingPage() {
+  const [siteData] = useSiteData();
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
+  const [enquiryIntent, setEnquiryIntent] = useState<"booking" | "callback">(
+    "booking"
+  );
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
 
   const handleBookNow = (car: Car) => {
     setSelectedCar(car);
+    setEnquiryIntent("booking");
+    setIsEnquiryOpen(true);
+  };
+
+  const handleCallBack = (car: Car) => {
+    setSelectedCar(car);
+    setEnquiryIntent("callback");
     setIsEnquiryOpen(true);
   };
 
   const handleOpenGeneralEnquiry = () => {
     setSelectedCar(null);
+    setEnquiryIntent("booking");
     setIsEnquiryOpen(true);
   };
 
-  const latestPosts = BLOG_POSTS.slice(0, 2);
+  const carsList = siteData.cars.length > 0 ? siteData.cars : CARS;
+  const latestPosts = (
+    siteData.blogPosts.length > 0 ? siteData.blogPosts : BLOG_POSTS
+  ).slice(0, 2);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
@@ -162,13 +177,14 @@ export default function FleetLandingPage() {
         <section aria-label="Trusted by travellers" className="pt-8 sm:pt-10">
           <div className="container">
             <div className="rounded-md border border-slate-200/90 bg-white px-6 py-7 shadow-[0_2px_16px_-6px_rgba(15,23,42,0.05)] sm:px-10 sm:py-8">
-              <h2 className="text-center text-base font-bold tracking-tight text-blue-950 sm:text-lg">
+              <h2 className="section-heading text-center">
                 Trusted by Travellers
               </h2>
 
               <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-0 md:divide-x md:divide-slate-200/80">
-                {TRUST_STATS.map((stat) => {
+                {TRUST_STATS.map((stat, idx) => {
                   const Icon = stat.icon;
+                  const liveStat = siteData.trustStats[idx] ?? stat;
                   return (
                     <div
                       key={stat.label}
@@ -180,10 +196,10 @@ export default function FleetLandingPage() {
                       />
                       <div className="min-w-0">
                         <p className="text-lg font-bold leading-none tracking-tight text-blue-950 sm:text-2xl">
-                          {stat.value}
+                          {liveStat.value}
                         </p>
                         <p className="mt-1 text-[11px] font-medium text-slate-500 sm:text-xs">
-                          {stat.label}
+                          {liveStat.label}
                         </p>
                       </div>
                     </div>
@@ -212,16 +228,17 @@ export default function FleetLandingPage() {
               </p>
             </div>
             <p className="text-sm font-medium text-slate-500">
-              {CARS.length} vehicles ready for enquiry
+              {carsList.length} vehicles ready for enquiry
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-            {CARS.map((car, index) => (
+            {carsList.map((car, index) => (
               <CarCard
                 key={car.slug}
                 car={car}
                 onBookNow={handleBookNow}
+                onCallBack={handleCallBack}
                 priority={index < 3}
               />
             ))}
@@ -244,6 +261,7 @@ export default function FleetLandingPage() {
             <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between lg:gap-0">
               {ENQUIRY_STEPS.map((item, idx) => {
                 const Icon = item.icon;
+                const liveStep = siteData.processSteps[idx] ?? item;
                 return (
                   <div
                     key={item.step}
@@ -261,13 +279,13 @@ export default function FleetLandingPage() {
                       </span>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-white/90">
-                          {item.step}
+                          {liveStep.step}
                         </p>
                         <h3 className="mt-0.5 text-base font-bold tracking-tight text-white">
-                          {item.title}
+                          {liveStep.title}
                         </h3>
                         <p className="mt-1 text-sm leading-snug text-white/85">
-                          {item.description}
+                          {liveStep.description}
                         </p>
                       </div>
                     </div>
@@ -364,6 +382,7 @@ export default function FleetLandingPage() {
         car={selectedCar}
         isOpen={isEnquiryOpen}
         onClose={() => setIsEnquiryOpen(false)}
+        intent={enquiryIntent}
       />
     </div>
   );

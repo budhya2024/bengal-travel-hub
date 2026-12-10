@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Clock, Headset, ShieldCheck, Sparkles } from "lucide-react";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import RoutesWeServeSection from "@/components/RoutesWeServeSection";
-import TestimonialsSection from "@/components/TestimonialsSection";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
+import RoutesWeServeSection from "@/components/shared/RoutesWeServeSection";
+import TestimonialsSection from "@/components/shared/TestimonialsSection";
 import {
   CheckIcon,
   ShieldCheckIcon,
   UsersIcon,
-} from "@/components/Icons";
+} from "@/components/shared/Icons";
 
 export const metadata: Metadata = {
   title: "About Us — Bengal Traveller Hub",
@@ -73,7 +73,7 @@ export default function AboutPage() {
         {/* Intro Section */}
         <section className="bg-white">
           <div className="container py-8 sm:py-14">
-            <div className="max-w-3xl">
+            <div className="max-w-4xl">
               <p className="section-tagline">About Us</p>
               <h1 className="page-heading mt-2.5">
                 Built for calm, comfortable journeys across Bengal

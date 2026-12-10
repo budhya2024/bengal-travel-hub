@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import CarDetailView from "@/components/CarDetailView";
+import CarDetailView from "@/components/cars/CarDetailView";
 import { CARS, getCarBySlug } from "@/lib/cars";
 
 export function generateStaticParams() {

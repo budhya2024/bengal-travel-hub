@@ -5,24 +5,23 @@ import {
   Calendar,
   CarFront,
   Check,
-  Clock,
-  Mail,
   MapPin,
-  Navigation,
   Phone,
   ShieldCheck,
   User,
 } from "lucide-react";
 import { CARS, Car } from "@/lib/cars";
 import {
+  addEnquiryRecord,
+} from "@/lib/adminStore";
+import {
   getValidationBorderClass,
   hasText,
-  isValidEmail,
   isValidPhone,
+  openDatePicker,
   sanitizePhoneInput,
-  sanitizePositiveDaysInput,
 } from "@/lib/validation";
-import { ArrowRightIcon, CheckIcon } from "./Icons";
+import { ArrowRightIcon, CheckIcon } from "@/components/shared/Icons";
 
 export interface BookingEnquiryFormProps {
   car: Car | null;
@@ -33,21 +32,18 @@ export interface BookingEnquiryFormProps {
 }
 
 interface EnquiryFormState {
-  carSlug: string;
   fullName: string;
-  email: string;
   phone: string;
+  carSlug: string;
   pickupDate: string;
-  rentalDays: string;
   pickupLocation: string;
-  dropLocation: string;
 }
 
 const LABEL_CLASS =
   "flex items-center gap-1.5 text-xs font-medium text-slate-500";
 
 const INPUT_BASE_CLASS =
-  "mt-1.5 w-full rounded-sm border bg-white px-3 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:outline-none focus:ring-0";
+  "h-[46px] w-full rounded-sm border bg-white px-3 text-sm leading-normal text-slate-800 placeholder:text-slate-400 outline-none transition-colors focus:outline-none focus:ring-0";
 
 export default function BookingEnquiryForm({
   car,
@@ -57,16 +53,13 @@ export default function BookingEnquiryForm({
   submitLabel = "Send Enquiry",
 }: BookingEnquiryFormProps) {
   const [form, setForm] = useState<EnquiryFormState>({
-    carSlug: car?.slug ?? CARS[0].slug,
     fullName: "",
-    email: "",
     phone: "",
+    carSlug: car?.slug ?? CARS[0].slug,
     pickupDate: "",
-    rentalDays: "",
     pickupLocation: "",
-    dropLocation: "",
   });
-  const [carSelected, setCarSelected] = useState(false);
+  const [carSelected, setCarSelected] = useState(Boolean(car));
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,32 +67,31 @@ export default function BookingEnquiryForm({
     CARS.find((item) => item.slug === form.carSlug) ?? car ?? CARS[0];
 
   const isNameValid = hasText(form.fullName);
-  const isEmailOk = isValidEmail(form.email);
   const isPhoneOk = isValidPhone(form.phone);
   const isDateOk = Boolean(form.pickupDate);
-  const isDaysOk = Number(form.rentalDays) >= 1;
   const isPickupOk = hasText(form.pickupLocation);
-  const isDropOk = hasText(form.dropLocation);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (
-      !isNameValid ||
-      !isEmailOk ||
-      !isPhoneOk ||
-      !isDateOk ||
-      !isDaysOk ||
-      !isPickupOk ||
-      !isDropOk
-    ) {
+    if (!isNameValid || !isPhoneOk || !isDateOk || !isPickupOk) {
       setError(
-        "Please complete all required fields with a valid email and 10-digit contact number."
+        "Please enter your full name, a valid 10-digit phone number, pickup date, and pickup location."
       );
       return;
     }
 
     setError(null);
-    setSubmittedRef(`BTH-${Math.floor(100000 + Math.random() * 900000)}`);
+    const refId = `BTH-${Math.floor(100000 + Math.random() * 900000)}`;
+    addEnquiryRecord({
+      id: refId,
+      source: car ? "Car Details" : "Modal",
+      fullName: form.fullName.trim(),
+      phone: form.phone.trim(),
+      carName: selectedCar.name,
+      pickupDate: form.pickupDate,
+      pickupLocation: form.pickupLocation.trim(),
+    });
+    setSubmittedRef(refId);
   };
 
   const handleDone = () => {
@@ -110,16 +102,13 @@ export default function BookingEnquiryForm({
 
     setSubmittedRef(null);
     setError(null);
-    setCarSelected(false);
+    setCarSelected(Boolean(car));
     setForm({
-      carSlug: car?.slug ?? CARS[0].slug,
       fullName: "",
-      email: "",
       phone: "",
+      carSlug: car?.slug ?? CARS[0].slug,
       pickupDate: "",
-      rentalDays: "",
       pickupLocation: "",
-      dropLocation: "",
     });
   };
 
@@ -139,10 +128,16 @@ export default function BookingEnquiryForm({
           </span>{" "}
           for{" "}
           <span className="font-semibold text-blue-950">{selectedCar.name}</span>{" "}
-          ({form.rentalDays}{" "}
-          {Number(form.rentalDays) === 1 ? "day" : "days"}). We will contact{" "}
-          <span className="font-semibold text-blue-950">{form.phone}</span> and{" "}
-          <span className="font-semibold text-blue-950">{form.email}</span>{" "}
+          from{" "}
+          <span className="font-semibold text-blue-950">
+            {form.pickupLocation}
+          </span>{" "}
+          on{" "}
+          <span className="font-semibold text-blue-950">{form.pickupDate}</span>
+          . Thank you,{" "}
+          <span className="font-semibold text-blue-950">{form.fullName}</span>
+          —we will contact{" "}
+          <span className="font-semibold text-blue-950">{form.phone}</span>{" "}
           shortly.
         </p>
         <button
@@ -157,81 +152,30 @@ export default function BookingEnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3.5">
-      {!car && (
-        <div>
-          <label htmlFor="enquiry-car" className={LABEL_CLASS}>
-            <CarFront className="h-3.5 w-3.5 text-slate-400" />
-            <span>Select Car</span>
-          </label>
-          <select
-            id="enquiry-car"
-            value={form.carSlug}
-            onChange={(e) => {
-              setCarSelected(true);
-              setForm((prev) => ({ ...prev, carSlug: e.target.value }));
-            }}
-            className={`${INPUT_BASE_CLASS} ${getValidationBorderClass(carSelected)}`}
-          >
-            {CARS.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name} ({item.seatingCapacity})
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="enquiry-name" className={LABEL_CLASS}>
-          <User className="h-3.5 w-3.5 text-slate-400" />
-          <span>Full Name *</span>
-        </label>
-        <input
-          id="enquiry-name"
-          type="text"
-          required
-          placeholder="Enter your full name"
-          value={form.fullName}
-          onChange={(e) =>
-            setForm((prev) => ({ ...prev, fullName: e.target.value }))
-          }
-          className={`${INPUT_BASE_CLASS} ${getValidationBorderClass(isNameValid)}`}
-        />
-      </div>
-
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
-          <label htmlFor="enquiry-email" className={LABEL_CLASS}>
-            <Mail className="h-3.5 w-3.5 text-slate-400" />
-            <span>Email *</span>
+          <label htmlFor="enquiry-name" className={LABEL_CLASS}>
+            <User className="h-3.5 w-3.5 text-slate-400" />
+            <span>Full Name *</span>
           </label>
-          <div className="relative mt-1.5">
-            <input
-              id="enquiry-email"
-              type="email"
-              required
-              placeholder="you@example.com"
-              value={form.email}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, email: e.target.value }))
-              }
-              className={`${INPUT_BASE_CLASS} mt-0 pr-9 ${getValidationBorderClass(isEmailOk)}`}
-            />
-            {isEmailOk && (
-              <span
-                aria-label="Valid email"
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-green-100 text-green-600"
-              >
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-              </span>
-            )}
-          </div>
+          <input
+            id="enquiry-name"
+            type="text"
+            required
+            placeholder="Enter your full name"
+            value={form.fullName}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, fullName: e.target.value }))
+            }
+            className={`mt-1.5 ${INPUT_BASE_CLASS} ${getValidationBorderClass(isNameValid)}`}
+          />
         </div>
+
         <div>
           <label htmlFor="enquiry-phone" className={LABEL_CLASS}>
             <Phone className="h-3.5 w-3.5 text-slate-400" />
-            <span>Contact Number *</span>
+            <span>Phone Number *</span>
           </label>
           <div className="relative mt-1.5">
             <input
@@ -249,11 +193,11 @@ export default function BookingEnquiryForm({
                   phone: sanitizePhoneInput(e.target.value),
                 }))
               }
-              className={`${INPUT_BASE_CLASS} mt-0 pr-9 ${getValidationBorderClass(isPhoneOk)}`}
+              className={`${INPUT_BASE_CLASS} pr-9 ${getValidationBorderClass(isPhoneOk)}`}
             />
             {isPhoneOk && (
               <span
-                aria-label="Valid contact number"
+                aria-label="Valid phone number"
                 className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-green-100 text-green-600"
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -265,6 +209,28 @@ export default function BookingEnquiryForm({
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div>
+          <label htmlFor="enquiry-car" className={LABEL_CLASS}>
+            <CarFront className="h-3.5 w-3.5 text-slate-400" />
+            <span>Select Car *</span>
+          </label>
+          <select
+            id="enquiry-car"
+            value={form.carSlug}
+            onChange={(e) => {
+              setCarSelected(true);
+              setForm((prev) => ({ ...prev, carSlug: e.target.value }));
+            }}
+            className={`mt-1.5 ${INPUT_BASE_CLASS} ${getValidationBorderClass(carSelected)}`}
+          >
+            {CARS.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.name} ({item.seatingCapacity})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
           <label htmlFor="enquiry-date" className={LABEL_CLASS}>
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
             <span>Pickup Date *</span>
@@ -275,13 +241,14 @@ export default function BookingEnquiryForm({
               type="date"
               required
               value={form.pickupDate}
+              onClick={(e) => openDatePicker(e.currentTarget)}
               onChange={(e) =>
                 setForm((prev) => ({
                   ...prev,
                   pickupDate: e.target.value,
                 }))
               }
-              className={`${INPUT_BASE_CLASS} mt-0 min-h-[46px] pr-9 text-left sm:pr-3 ${
+              className={`date-input-clean ${INPUT_BASE_CLASS} text-left ${
                 form.pickupDate
                   ? "text-slate-800"
                   : "text-transparent [&::-webkit-datetime-edit]:opacity-0"
@@ -292,74 +259,26 @@ export default function BookingEnquiryForm({
                 dd-mm-yyyy
               </span>
             )}
-            <Calendar className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 sm:hidden" />
           </div>
-        </div>
-        <div>
-          <label htmlFor="enquiry-days" className={LABEL_CLASS}>
-            <Clock className="h-3.5 w-3.5 text-slate-400" />
-            <span>Number of Days *</span>
-          </label>
-          <input
-            id="enquiry-days"
-            type="text"
-            inputMode="numeric"
-            maxLength={2}
-            required
-            placeholder="e.g. 3 (1–90)"
-            value={form.rentalDays}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                rentalDays: sanitizePositiveDaysInput(e.target.value),
-              }))
-            }
-            className={`${INPUT_BASE_CLASS} ${getValidationBorderClass(isDaysOk)}`}
-          />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="enquiry-pickup-location" className={LABEL_CLASS}>
-            <MapPin className="h-3.5 w-3.5 text-slate-400" />
-            <span>Pickup Location *</span>
-          </label>
-          <input
-            id="enquiry-pickup-location"
-            type="text"
-            required
-            placeholder="Kolkata Airport / City"
-            value={form.pickupLocation}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                pickupLocation: e.target.value,
-              }))
-            }
-            className={`${INPUT_BASE_CLASS} ${getValidationBorderClass(isPickupOk)}`}
-          />
-        </div>
-        <div>
-          <label htmlFor="enquiry-drop-location" className={LABEL_CLASS}>
-            <Navigation className="h-3.5 w-3.5 text-slate-400" />
-            <span>Drop Location *</span>
-          </label>
-          <input
-            id="enquiry-drop-location"
-            type="text"
-            required
-            placeholder="Darjeeling / Digha"
-            value={form.dropLocation}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                dropLocation: e.target.value,
-              }))
-            }
-            className={`${INPUT_BASE_CLASS} ${getValidationBorderClass(isDropOk)}`}
-          />
-        </div>
+      <div>
+        <label htmlFor="enquiry-pickup-location" className={LABEL_CLASS}>
+          <MapPin className="h-3.5 w-3.5 text-slate-400" />
+          <span>Pickup Location *</span>
+        </label>
+        <input
+          id="enquiry-pickup-location"
+          type="text"
+          required
+          placeholder="Kolkata Airport / Salt Lake"
+          value={form.pickupLocation}
+          onChange={(e) =>
+            setForm((prev) => ({ ...prev, pickupLocation: e.target.value }))
+          }
+          className={`mt-1.5 ${INPUT_BASE_CLASS} ${getValidationBorderClass(isPickupOk)}`}
+        />
       </div>
 
       {error && (

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ContactForm from "@/components/ContactForm";
-import FaqSection from "@/components/FaqSection";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import ContactForm from "@/components/contact/ContactForm";
+import FaqSection from "@/components/shared/FaqSection";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
 import {
   ArrowRightIcon,
   ClockIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
-} from "@/components/Icons";
+} from "@/components/shared/Icons";
 
 export const metadata: Metadata = {
   title: "Contact Us — Bengal Traveller Hub",
@@ -75,7 +75,7 @@ export default function ContactPage() {
                     className="flex items-start gap-4 rounded-sm border border-slate-200/80 bg-white p-5 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-950 text-white">
-                      <Icon className="h-5 w-5 text-red-400" />
+                      <Icon className="h-5 w-5 text-white" />
                     </span>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">

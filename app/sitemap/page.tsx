@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import { ArrowRightIcon } from "@/components/Icons";
+import Footer from "@/components/shared/Footer";
+import Header from "@/components/shared/Header";
+import { ArrowRightIcon } from "@/components/shared/Icons";
 import { BLOG_POSTS } from "@/lib/blog";
 import { CARS } from "@/lib/cars";
 

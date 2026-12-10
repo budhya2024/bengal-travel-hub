@@ -212,3 +212,12 @@ body {
     animation: none;
   }
 }
+
+input[type="date"].date-input-clean {
+  cursor: pointer;
+}
+
+input[type="date"].date-input-clean::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}

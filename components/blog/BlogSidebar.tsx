@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Copy } from "lucide-react";
+import { addSubscriberRecord } from "@/lib/adminStore";
 import { BLOG_POSTS, BlogPost } from "@/lib/blog";
 import { getValidationBorderClass, isValidEmail } from "@/lib/validation";
 
@@ -70,6 +71,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
       return;
     }
     setNewsletterError(null);
+    addSubscriberRecord(email, "Blog");
     setSubscribed(true);
   };
 

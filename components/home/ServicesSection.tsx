@@ -11,6 +11,7 @@ import {
   Route,
   UserCheck,
 } from "lucide-react";
+import { useSiteData } from "@/lib/adminStore";
 
 interface ServiceItem {
   id: string;
@@ -70,8 +71,21 @@ const SERVICES: ServiceItem[] = [
   },
 ];
 
+const SERVICE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  "car-rental-with-driver": UserCheck,
+  "business-car-rental": Briefcase,
+  "airport-transfer": Plane,
+  "chauffeur-service": CarFront,
+  "one-way-rentals": Route,
+  "long-term-rentals": CalendarClock,
+  "luxury-car-rental": Gem,
+  "corporate-solutions": Building2,
+};
+
 export default function ServicesSection() {
+  const [siteData] = useSiteData();
   const [activeId, setActiveId] = useState<string>(SERVICES[0].id);
+  const serviceList = siteData.services.length > 0 ? siteData.services : SERVICES;
 
   return (
     <section
@@ -100,8 +114,8 @@ export default function ServicesSection() {
 
         {/* 8-Card Service Grid */}
         <div className="mt-8 grid grid-cols-2 gap-2.5 sm:mt-10 sm:gap-4 md:gap-5 lg:grid-cols-4">
-          {SERVICES.map((service) => {
-            const Icon = service.icon;
+          {serviceList.map((service) => {
+            const Icon = SERVICE_ICONS[service.id] ?? CarFront;
             const isActive = service.id === activeId;
 
             return (
