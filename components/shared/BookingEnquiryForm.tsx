@@ -10,10 +10,8 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { CARS, Car } from "@/lib/cars";
-import {
-  addEnquiryRecord,
-} from "@/lib/adminStore";
+import type { Car } from "@/lib/cars";
+import { errorMessage, submitEnquiry, useSiteData } from "@/lib/adminStore";
 import {
   getValidationBorderClass,
   hasText,
@@ -52,27 +50,33 @@ export default function BookingEnquiryForm({
   doneLabel = "New Enquiry",
   submitLabel = "Send Enquiry",
 }: BookingEnquiryFormProps) {
+  const [siteData] = useSiteData();
+  const cars = siteData.cars;
+  const defaultCarSlug = car?.slug ?? cars[0]?.slug ?? "";
   const [form, setForm] = useState<EnquiryFormState>({
     fullName: "",
     phone: "",
-    carSlug: car?.slug ?? CARS[0].slug,
+    carSlug: defaultCarSlug,
     pickupDate: "",
     pickupLocation: "",
   });
   const [carSelected, setCarSelected] = useState(Boolean(car));
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedCar =
-    CARS.find((item) => item.slug === form.carSlug) ?? car ?? CARS[0];
+    cars.find((item) => item.slug === form.carSlug) ?? car ?? cars[0];
+  const selectedCarName = selectedCar?.name ?? "Any available car";
 
   const isNameValid = hasText(form.fullName);
   const isPhoneOk = isValidPhone(form.phone);
   const isDateOk = Boolean(form.pickupDate);
   const isPickupOk = hasText(form.pickupLocation);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     if (!isNameValid || !isPhoneOk || !isDateOk || !isPickupOk) {
       setError(
         "Please enter your full name, a valid 10-digit phone number, pickup date, and pickup location."
@@ -81,17 +85,22 @@ export default function BookingEnquiryForm({
     }
 
     setError(null);
-    const refId = `BTH-${Math.floor(100000 + Math.random() * 900000)}`;
-    addEnquiryRecord({
-      id: refId,
-      source: car ? "Car Details" : "Modal",
-      fullName: form.fullName.trim(),
-      phone: form.phone.trim(),
-      carName: selectedCar.name,
-      pickupDate: form.pickupDate,
-      pickupLocation: form.pickupLocation.trim(),
-    });
-    setSubmittedRef(refId);
+    setSubmitting(true);
+    try {
+      const { id } = await submitEnquiry({
+        source: car ? "Car Details" : "Modal",
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        carSlug: selectedCar?.slug ?? "",
+        pickupDate: form.pickupDate,
+        pickupLocation: form.pickupLocation.trim(),
+      });
+      setSubmittedRef(id);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleDone = () => {
@@ -106,7 +115,7 @@ export default function BookingEnquiryForm({
     setForm({
       fullName: "",
       phone: "",
-      carSlug: car?.slug ?? CARS[0].slug,
+      carSlug: defaultCarSlug,
       pickupDate: "",
       pickupLocation: "",
     });
@@ -127,7 +136,7 @@ export default function BookingEnquiryForm({
             {submittedRef}
           </span>{" "}
           for{" "}
-          <span className="font-semibold text-blue-950">{selectedCar.name}</span>{" "}
+          <span className="font-semibold text-blue-950">{selectedCarName}</span>{" "}
           from{" "}
           <span className="font-semibold text-blue-950">
             {form.pickupLocation}
@@ -222,7 +231,7 @@ export default function BookingEnquiryForm({
             }}
             className={`mt-1.5 ${INPUT_BASE_CLASS} ${getValidationBorderClass(carSelected)}`}
           >
-            {CARS.map((item) => (
+            {cars.map((item) => (
               <option key={item.slug} value={item.slug}>
                 {item.name} ({item.seatingCapacity})
               </option>
@@ -299,11 +308,13 @@ export default function BookingEnquiryForm({
         )}
         <button
           type="submit"
-          className={`inline-flex items-center justify-center gap-2 rounded-sm bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none cursor-pointer ${
+          disabled={submitting}
+          aria-busy={submitting}
+          className={`inline-flex items-center justify-center gap-2 rounded-sm bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-70 ${
             onCancel ? "" : "w-full"
           }`}
         >
-          <span>{submitLabel}</span>
+          <span>{submitting ? "Sending..." : submitLabel}</span>
           <ArrowRightIcon className="h-4 w-4" />
         </button>
       </div>

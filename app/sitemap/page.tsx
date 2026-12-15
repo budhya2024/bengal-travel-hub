@@ -3,8 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
 import { ArrowRightIcon } from "@/components/shared/Icons";
-import { BLOG_POSTS } from "@/lib/blog";
-import { CARS } from "@/lib/cars";
+import { getActiveCars, getPublishedPosts } from "@/lib/server/content";
 
 export const metadata: Metadata = {
   title: "Site Map — Bengal Traveller Hub",
@@ -26,7 +25,8 @@ const POLICY_PAGES = [
   { href: "/sitemap.xml", label: "XML Sitemap" },
 ];
 
-export default function SiteMapPage() {
+export default async function SiteMapPage() {
+  const [CARS, BLOG_POSTS] = await Promise.all([getActiveCars(), getPublishedPosts()]);
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
       <Header />

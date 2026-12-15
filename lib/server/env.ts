@@ -1,0 +1,149 @@
+import "server-only";
+import { z } from "zod";
+
+/**
+ * Centralised, validated server environment.
+ *
+ * - Validation is lazy (first call to `getEnv()`), so `next build` does not
+ *   require runtime-only secrets such as SMTP or storage credentials.
+ * - `instrumentation.ts` calls `getEnv()` on server start, so a misconfigured
+ *   production server fails fast with a readable error instead of at the
+ *   first request.
+ */
+
+const bool = (fallback: boolean) =>
+  z
+    .enum(["true", "false", "1", "0", "yes", "no"])
+    .optional()
+    .transform((v) => (v === undefined ? fallback : ["true", "1", "yes"].includes(v)));
+
+const optionalString = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? v : undefined));
+
+const BaseEnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+
+  // ── Database ────────────────────────────────────────────────────────────
+  DATABASE_URL: z
+    .string()
+    .trim()
+    .min(1, "DATABASE_URL is required")
+    .refine((v) => /^postgres(ql)?:\/\//.test(v), {
+      message: "DATABASE_URL must be a postgres:// or postgresql:// connection string",
+    }),
+  DATABASE_SSL: bool(false),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+
+  // ── Public site ─────────────────────────────────────────────────────────
+  SITE_URL: z.url().default("https://bengaltravellerhub.com"),
+
+  // ── Admin auth ──────────────────────────────────────────────────────────
+  /** Days an admin session stays valid. */
+  ADMIN_SESSION_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  /** Set to false only when serving production over plain HTTP (not recommended). */
+  COOKIE_SECURE: optionalString,
+  /** Behind nginx/Caddy: trust X-Forwarded-For / X-Real-IP for client IPs. */
+  TRUST_PROXY: bool(true),
+
+  // ── Image storage ───────────────────────────────────────────────────────
+  IMAGE_PROVIDER: z.enum(["imagekit", "r2"]).optional(),
+  MAX_UPLOAD_MB: z.coerce.number().min(1).max(25).default(5),
+
+  IMAGEKIT_PRIVATE_KEY: optionalString,
+  IMAGEKIT_URL_ENDPOINT: optionalString,
+  IMAGEKIT_FOLDER: z.string().trim().default("/bengal-traveller-hub"),
+
+  R2_ACCOUNT_ID: optionalString,
+  R2_ACCESS_KEY_ID: optionalString,
+  R2_SECRET_ACCESS_KEY: optionalString,
+  R2_BUCKET: optionalString,
+  R2_PUBLIC_URL: optionalString,
+  R2_KEY_PREFIX: z.string().trim().default("uploads"),
+  /** Optional S3 endpoint override, e.g. https://<account>.eu.r2.cloudflarestorage.com for EU buckets. */
+  R2_ENDPOINT: optionalString,
+
+  // ── Email (only sent when NODE_ENV=production) ──────────────────────────
+  SMTP_HOST: optionalString,
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: bool(false),
+  SMTP_USER: optionalString,
+  SMTP_PASS: optionalString,
+  MAIL_FROM: optionalString,
+  /** Comma separated list of addresses that receive lead notifications. */
+  ADMIN_NOTIFY_EMAIL: optionalString,
+});
+
+const EnvSchema = BaseEnvSchema.superRefine((env, ctx) => {
+  const require = (keys: (keyof typeof env)[], reason: string) => {
+    for (const key of keys) {
+      if (!env[key]) {
+        ctx.addIssue({ code: "custom", path: [key], message: `${String(key)} is required ${reason}` });
+      }
+    }
+  };
+
+  if (env.IMAGE_PROVIDER === "imagekit") {
+    require(["IMAGEKIT_PRIVATE_KEY", "IMAGEKIT_URL_ENDPOINT"], "when IMAGE_PROVIDER=imagekit");
+  }
+  if (env.IMAGE_PROVIDER === "r2") {
+    require(
+      ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"],
+      "when IMAGE_PROVIDER=r2"
+    );
+  }
+  if (env.NODE_ENV === "production") {
+    require(["IMAGE_PROVIDER"], "in production");
+    require(
+      ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "MAIL_FROM", "ADMIN_NOTIFY_EMAIL"],
+      "in production (lead notification emails are enabled in production)"
+    );
+  }
+});
+
+export type Env = z.infer<typeof EnvSchema>;
+
+let cached: Env | null = null;
+
+export function getEnv(): Env {
+  if (cached) return cached;
+  const parsed = EnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const details = parsed.error.issues
+      .map((issue) => `  • ${issue.path.join(".") || "env"}: ${issue.message}`)
+      .join("\n");
+    throw new Error(`Invalid environment configuration:\n${details}\nSee .env.example for reference.`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+/**
+ * Database-only settings. Used by the DB layer so `next build` (which
+ * prerenders pages from the database) needs DATABASE_URL but not runtime-only
+ * secrets such as SMTP or storage keys. Full validation runs at server start.
+ */
+export function getDatabaseEnv(): Pick<Env, "DATABASE_URL" | "DATABASE_SSL" | "DATABASE_POOL_MAX"> {
+  if (cached) return cached;
+  const parsed = BaseEnvSchema
+    .pick({ DATABASE_URL: true, DATABASE_SSL: true, DATABASE_POOL_MAX: true })
+    .safeParse(process.env);
+  if (!parsed.success) {
+    const details = parsed.error.issues.map((issue) => `  • ${issue.path.join(".")}: ${issue.message}`).join("\n");
+    throw new Error(`Invalid database configuration:\n${details}`);
+  }
+  return parsed.data;
+}
+
+export const isProduction = () => getEnv().NODE_ENV === "production";
+
+/** Emails are only delivered in production; in development they are logged. */
+export const isEmailEnabled = () => isProduction();
+
+export function isSecureCookie(): boolean {
+  const env = getEnv();
+  if (env.COOKIE_SECURE !== undefined) return env.COOKIE_SECURE === "true";
+  return env.NODE_ENV === "production";
+}

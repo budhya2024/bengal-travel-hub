@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Mail, MessageSquare, Phone, Tag, User } from "lucide-react";
-import { addContactMessageRecord } from "@/lib/adminStore";
+import { errorMessage, submitContactMessage } from "@/lib/adminStore";
 import {
   getValidationBorderClass,
   hasText,
@@ -38,6 +38,7 @@ export default function ContactForm() {
   const [form, setForm] = useState<ContactFormState>(INITIAL_STATE);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const isNameOk = hasText(form.fullName);
   const isPhoneOk = isValidPhone(form.phone);
@@ -45,8 +46,9 @@ export default function ContactForm() {
   const isSubjectOk = hasText(form.subject);
   const isMessageOk = hasText(form.message);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     if (!isNameOk || !isPhoneOk || !isMessageOk) {
       setError(
         "Please enter your name, a valid 10-digit phone number, and your message."
@@ -54,17 +56,27 @@ export default function ContactForm() {
       return;
     }
 
+    if (hasText(form.email) && !isEmailOk) {
+      setError("Please enter a valid email address or leave it blank.");
+      return;
+    }
+
     setError(null);
-    const refId = `MSG-${Math.floor(100000 + Math.random() * 900000)}`;
-    addContactMessageRecord({
-      id: refId,
-      fullName: form.fullName.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
-      subject: form.subject.trim(),
-      message: form.message.trim(),
-    });
-    setSubmittedRef(refId);
+    setSubmitting(true);
+    try {
+      const { id } = await submitContactMessage({
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      });
+      setSubmittedRef(id);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -245,9 +257,11 @@ export default function ContactForm() {
 
         <button
           type="submit"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none cursor-pointer sm:w-auto"
+          disabled={submitting}
+          aria-busy={submitting}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-70 sm:w-auto"
         >
-          <span>Submit Enquiry</span>
+          <span>{submitting ? "Submitting..." : "Submit Enquiry"}</span>
           <ArrowRightIcon className="h-4 w-4" />
         </button>
       </form>

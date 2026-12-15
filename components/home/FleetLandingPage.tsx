@@ -13,8 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { useSiteData } from "@/lib/adminStore";
-import { BLOG_POSTS } from "@/lib/blog";
-import { CARS, Car } from "@/lib/cars";
+import type { Car } from "@/lib/cars";
 import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
 import CarCard from "@/components/cars/CarCard";
 import FaqSection from "@/components/shared/FaqSection";
@@ -102,10 +101,8 @@ export default function FleetLandingPage() {
     setIsEnquiryOpen(true);
   };
 
-  const carsList = siteData.cars.length > 0 ? siteData.cars : CARS;
-  const latestPosts = (
-    siteData.blogPosts.length > 0 ? siteData.blogPosts : BLOG_POSTS
-  ).slice(0, 2);
+  const carsList = siteData.cars;
+  const latestPosts = siteData.blogPosts.slice(0, 2);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">

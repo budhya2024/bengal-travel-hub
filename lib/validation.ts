@@ -38,3 +38,19 @@ export function openDatePicker(input: HTMLInputElement | null): void {
     // Fallback cleanly when the browser restricts programmatic picker calls.
   }
 }
+
+/** "+91 98300 45678" → "+919830045678" for tel: links. */
+export function toTelHref(phone: string): string {
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  return `tel:${trimmed.startsWith("+") ? "+" : ""}${digits}`;
+}
+
+/** WhatsApp click-to-chat number: digits only, Indian numbers default to +91. */
+export function toWhatsAppNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+/** Minimum admin password length (enforced again on the server). */
+export const MIN_PASSWORD_LENGTH = 8;

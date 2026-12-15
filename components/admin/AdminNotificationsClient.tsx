@@ -32,7 +32,16 @@ export default function AdminNotificationsClient() {
       source: "Contact",
       time: msg.createdAt,
     })),
-  ];
+  ]
+    // Newest first across both lead types.
+    .sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime())
+      ? iso
+      : d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  };
 
   const shellBg = darkMode
     ? "bg-[#090F1D] text-slate-100"
@@ -103,7 +112,7 @@ export default function AdminNotificationsClient() {
                       <p className={`mt-1 text-xs ${mutedText}`}>{n.detail}</p>
                     </div>
                     <span className={`shrink-0 text-[11px] ${mutedText}`}>
-                      {n.time}
+                      {formatTime(n.time)}
                     </span>
                   </div>
                 ))}

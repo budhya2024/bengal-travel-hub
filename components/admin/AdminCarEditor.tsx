@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Plus, Save, Trash2, Upload, X } from "lucide-react";
-import { useSiteData } from "@/lib/adminStore";
+import { errorMessage, uploadImage, useSiteData } from "@/lib/adminStore";
 import { Car, CarImage, FuelType, TransmissionType } from "@/lib/cars";
 import AdminSidebarShell from "@/components/admin/AdminSidebarShell";
 
@@ -85,6 +85,14 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
     ]
   );
   const [savedToast, setSavedToast] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(0);
+  const [errorToast, setErrorToast] = useState<string | null>(null);
+
+  const showError = (message: string) => {
+    setErrorToast(message);
+    setTimeout(() => setErrorToast(null), 5000);
+  };
 
   const shellBg = darkMode
     ? "bg-[#090F1D] text-slate-100"
@@ -98,9 +106,13 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
     ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-red-500 focus:outline-none"
     : "w-full rounded-[4px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-950 focus:outline-none";
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || saving) return;
+    if (uploading > 0) {
+      showError("Please wait for image uploads to finish.");
+      return;
+    }
 
     const cleanSlug =
       (carSlug || name)
@@ -153,13 +165,30 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
       images: baseImages,
     };
 
-    const existingIndex = data.cars.findIndex((c) => c.slug === slug);
+    const existingIndex = isNew ? -1 : data.cars.findIndex((c) => c.slug === slug);
+    const slugTaken = data.cars.some(
+      (c, i) => c.slug === cleanSlug && i !== existingIndex
+    );
+    if (slugTaken || cleanSlug === "new") {
+      showError(`The URL slug "${cleanSlug}" is already in use. Please choose another.`);
+      return;
+    }
     const nextCars =
       !isNew && existingIndex !== -1
-        ? data.cars.map((c, i) => (i === existingIndex ? updatedCar : c))
-        : [...data.cars, updatedCar];
+        ? data.cars.map((c, i) =>
+            i === existingIndex
+              ? { ...updatedCar, isActive: c.isActive ?? true }
+              : c
+          )
+        : [...data.cars, { ...updatedCar, isActive: true }];
 
-    setData({ ...data, cars: nextCars });
+    setSaving(true);
+    const ok = await setData({ ...data, cars: nextCars });
+    setSaving(false);
+    if (!ok) {
+      showError("Could not save the car. Please check the details and try again.");
+      return;
+    }
     setSavedToast(true);
     setTimeout(() => {
       setSavedToast(false);
@@ -188,6 +217,15 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               {isNew ? "Add New Car" : `Edit ${existingCar?.name ?? "Car"}`}
             </h1>
           </div>
+
+          {errorToast && (
+            <span
+              role="alert"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              {errorToast}
+            </span>
+          )}
 
           {savedToast && (
             <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-green-600 px-3 py-1.5 text-xs font-semibold text-white">
@@ -469,7 +507,11 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                 }`}
               >
                 <Upload className="h-4 w-4 text-red-500" />
-                <span>Choose Images (Multiple)</span>
+                <span>
+                  {uploading > 0
+                    ? `Uploading ${uploading} image${uploading > 1 ? "s" : ""}...`
+                    : "Choose Images (Multiple)"}
+                </span>
                 <input
                   type="file"
                   accept="image/*"
@@ -478,24 +520,25 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                   onChange={(e) => {
                     const files = Array.from(e.target.files ?? []);
                     if (files.length === 0) return;
-                    files.forEach((file, idx) => {
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        if (typeof reader.result === "string") {
-                          const dataUrl = reader.result;
-                          setCarImages((prev) => [
-                            ...prev,
-                            {
-                              src: dataUrl,
-                              alt: `${name.trim() || "Car"} photo`,
-                              label: `Photo ${prev.length + idx + 1}`,
-                            },
-                          ]);
-                        }
-                      };
-                      reader.readAsDataURL(file);
-                    });
                     e.target.value = "";
+                    setUploading((n) => n + files.length);
+                    files.forEach(async (file) => {
+                      try {
+                        const url = await uploadImage(file, "cars");
+                        setCarImages((prev) => [
+                          ...prev,
+                          {
+                            src: url,
+                            alt: `${name.trim() || "Car"} photo`,
+                            label: `Photo ${prev.length + 1}`,
+                          },
+                        ]);
+                      } catch (err) {
+                        showError(`${file.name}: ${errorMessage(err)}`);
+                      } finally {
+                        setUploading((n) => n - 1);
+                      }
+                    });
                   }}
                 />
               </label>
@@ -503,10 +546,14 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 cursor-pointer"
+              disabled={saving || uploading > 0}
+              aria-busy={saving}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
             >
               <Save className="h-4 w-4" />
-              <span>{isNew ? "Add Car to Fleet" : "Save Car Changes"}</span>
+              <span>
+                {saving ? "Saving..." : isNew ? "Add Car to Fleet" : "Save Car Changes"}
+              </span>
             </button>
           </div>
         </div>

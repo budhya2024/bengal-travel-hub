@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CarDetailView from "@/components/cars/CarDetailView";
-import { CARS, getCarBySlug } from "@/lib/cars";
+import { getActiveCarBySlug, getActiveCars } from "@/lib/server/content";
 
-export function generateStaticParams() {
-  return CARS.map((car) => ({
-    slug: car.slug,
-  }));
+// This page is entirely driven by the URL slug, so it renders as one blocking
+// unit instead of a generic App Shell. That lets content edited in the admin
+// panel regenerate cleanly and unknown slugs resolve straight to not-found.
+export const instant = false;
+
+export async function generateStaticParams() {
+  const cars = await getActiveCars();
+  // Cache Components needs at least one param; cars added later render on demand.
+  return cars.length > 0
+    ? cars.map((car) => ({ slug: car.slug }))
+    : [{ slug: "__no-cars__" }];
 }
 
 export async function generateMetadata({
@@ -15,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const car = getCarBySlug(slug);
+  const car = await getActiveCarBySlug(slug);
 
   if (!car) {
     return {
@@ -35,7 +42,7 @@ export default async function CarDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const car = getCarBySlug(slug);
+  const car = await getActiveCarBySlug(slug);
 
   if (!car) {
     notFound();

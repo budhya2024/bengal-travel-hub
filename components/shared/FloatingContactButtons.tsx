@@ -2,12 +2,17 @@
 
 import { usePathname } from "next/navigation";
 import { PhoneCall } from "lucide-react";
+import { useSiteData } from "@/lib/adminStore";
+import { toTelHref, toWhatsAppNumber } from "@/lib/validation";
 
-const WHATSAPP_URL =
-  "https://wa.me/919830045678?text=Hello%20Bengal%20Traveller%20Hub%2C%20I%20would%20like%20to%20enquire%20about%20a%20car%20booking.";
+const WHATSAPP_MESSAGE =
+  "Hello%20Bengal%20Traveller%20Hub%2C%20I%20would%20like%20to%20enquire%20about%20a%20car%20booking.";
 
 export default function FloatingContactButtons() {
   const pathname = usePathname();
+  const [siteData] = useSiteData();
+  const phone = siteData.contact.phone;
+  const whatsappUrl = `https://wa.me/${toWhatsAppNumber(phone)}?text=${WHATSAPP_MESSAGE}`;
   if (pathname?.startsWith("/admin")) {
     return null;
   }
@@ -19,7 +24,7 @@ export default function FloatingContactButtons() {
     >
       {/* WhatsApp Button */}
       <a
-        href={WHATSAPP_URL}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
@@ -48,9 +53,9 @@ export default function FloatingContactButtons() {
 
       {/* Call Now Button with Concentric White & Soft Red Rings */}
       <a
-        href="tel:+919830045678"
-        aria-label="Call +91 98300 45678"
-        title="Call +91 98300 45678"
+        href={toTelHref(phone)}
+        aria-label={`Call ${phone}`}
+        title={`Call ${phone}`}
         className="group relative flex items-center justify-center rounded-full bg-red-600/12 p-2 transition-transform duration-200 hover:scale-105 focus:outline-none sm:p-2.5"
       >
         <span

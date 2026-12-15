@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { BLOG_POSTS } from "@/lib/blog";
-import { CARS } from "@/lib/cars";
+import { getActiveCars, getPublishedPosts } from "@/lib/server/content";
 
-const BASE_URL = "https://bengaltravellerhub.com";
+const BASE_URL = (process.env.SITE_URL || "https://bengaltravellerhub.com").replace(/\/$/, "");
 const LAST_MODIFIED = "2026-12-09";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [cars, posts] = await Promise.all([getActiveCars(), getPublishedPosts()]);
+
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${BASE_URL}/`,
@@ -57,14 +58,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const carRoutes: MetadataRoute.Sitemap = CARS.map((car) => ({
+  const carRoutes: MetadataRoute.Sitemap = cars.map((car) => ({
     url: `${BASE_URL}/cars/${car.slug}`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.9,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
+  const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${BASE_URL}/blog/${post.slug}`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fuel, Gauge, ShieldCheck, Users } from "lucide-react";
 import { useSiteData } from "@/lib/adminStore";
-import { CARS, Car } from "@/lib/cars";
+import type { Car } from "@/lib/cars";
 import BookingEnquiryForm from "@/components/shared/BookingEnquiryForm";
 import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
 import CarCard from "@/components/cars/CarCard";
@@ -35,7 +35,9 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
 
   const activeImage = car.images[activeImageIndex] ?? car.images[0];
-  const otherCars = CARS.filter((item) => item.slug !== car.slug).slice(0, 3);
+  const otherCars = siteData.cars
+    .filter((item) => item.slug !== car.slug)
+    .slice(0, 3);
 
   const openEnquiryForCar = (
     targetCar: Car,

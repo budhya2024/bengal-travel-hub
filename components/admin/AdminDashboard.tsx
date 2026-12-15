@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,10 +29,15 @@ import {
   X,
 } from "lucide-react";
 import {
-  resetSiteData,
+  adminLogout,
+  changeAdminPassword,
+  errorMessage,
   SiteData,
+  useAdminSync,
   useSiteData,
 } from "@/lib/adminStore";
+import { MIN_PASSWORD_LENGTH } from "@/lib/validation";
+import { buildLeadSeries } from "@/lib/adminUtils";
 import { BlogPost } from "@/lib/blog";
 
 type AdminTab =
@@ -66,24 +71,15 @@ export default function AdminDashboard() {
   const router = useRouter();
   const [data, setData] = useSiteData();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const adminSync = useAdminSync();
 
-  useEffect(() => {
+  const handleLogout = async () => {
     try {
-      if (window.localStorage.getItem("bth_admin_auth") !== "true") {
-        router.replace("/admin/login");
-      }
+      await adminLogout();
     } catch {
-      router.replace("/admin/login");
+      // Session is cleared locally either way.
     }
-  }, [router]);
-
-  const handleLogout = () => {
-    try {
-      window.localStorage.removeItem("bth_admin_auth");
-    } catch {
-      // Ignore
-    }
-    router.push("/admin/login");
+    router.replace("/admin/login");
   };
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -115,10 +111,6 @@ export default function AdminDashboard() {
   const [leadFilter, setLeadFilter] = useState<
     "all" | "booking" | "contact" | "subscribe"
   >("all");
-  const [blogStatuses, setBlogStatuses] = useState<
-    Record<string, "Published" | "Draft">
-  >({});
-  const [carStatuses, setCarStatuses] = useState<Record<string, boolean>>({});
   const [confirmDialog, setConfirmDialog] = useState<{
     title: string;
     message: string;
@@ -164,10 +156,14 @@ export default function AdminDashboard() {
     notify(msg);
   };
 
-  const handleReset = () => {
-    resetSiteData();
-    notify("Restored default website content");
+  const handleReset = async () => {
+    if (await adminSync.resetContent()) {
+      notify("Restored default website content");
+    }
   };
+
+  // Background save errors (auto-cleared by the store) take over the toast.
+  const toastMessage = adminSync.error ?? toast;
 
   // Theme classes (all boxes strictly rounded-[4px])
   const shellBg = darkMode
@@ -344,10 +340,15 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {toast && (
-              <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-green-600 px-3 py-1.5 text-xs font-semibold text-white">
+            {toastMessage && (
+              <span
+                role="status"
+                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold text-white ${
+                  adminSync.error ? "bg-red-600" : "bg-green-600"
+                }`}
+              >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {toast}
+                {toastMessage}
               </span>
             )}
 
@@ -437,53 +438,13 @@ export default function AdminDashboard() {
 
               {/* Lead & Enquiry Graph (Month / Day / Custom Range) */}
               {(() => {
-                const baseBooking = data.enquiries.length;
-                const baseContact = data.contactMessages.length;
-                const chartSeries =
-                  chartRange === "month"
-                    ? [
-                        { label: "Jan", bookings: 12, contacts: 5 },
-                        { label: "Feb", bookings: 18, contacts: 7 },
-                        { label: "Mar", bookings: 15, contacts: 6 },
-                        { label: "Apr", bookings: 22, contacts: 9 },
-                        { label: "May", bookings: 28, contacts: 11 },
-                        { label: "Jun", bookings: 24, contacts: 8 },
-                        { label: "Jul", bookings: 19, contacts: 7 },
-                        { label: "Aug", bookings: 25, contacts: 10 },
-                        { label: "Sep", bookings: 31, contacts: 12 },
-                        { label: "Oct", bookings: 36, contacts: 14 },
-                        { label: "Nov", bookings: 33, contacts: 13 },
-                        {
-                          label: "Dec",
-                          bookings: 29 + baseBooking,
-                          contacts: 10 + baseContact,
-                        },
-                      ]
-                    : chartRange === "day"
-                      ? [
-                          { label: "Mon", bookings: 4, contacts: 2 },
-                          { label: "Tue", bookings: 6, contacts: 3 },
-                          { label: "Wed", bookings: 5, contacts: 1 },
-                          { label: "Thu", bookings: 8, contacts: 4 },
-                          { label: "Fri", bookings: 9, contacts: 3 },
-                          { label: "Sat", bookings: 12, contacts: 5 },
-                          {
-                            label: "Sun",
-                            bookings: 7 + baseBooking,
-                            contacts: 2 + baseContact,
-                          },
-                        ]
-                      : [
-                          { label: customStartDate || "Start", bookings: 6, contacts: 2 },
-                          { label: "Mid 1", bookings: 11, contacts: 4 },
-                          { label: "Mid 2", bookings: 14, contacts: 5 },
-                          { label: "Mid 3", bookings: 9, contacts: 3 },
-                          {
-                            label: customEndDate || "End",
-                            bookings: 12 + baseBooking,
-                            contacts: 4 + baseContact,
-                          },
-                        ];
+                const chartSeries = buildLeadSeries(
+                  chartRange,
+                  data.enquiries.map((item) => item.createdAt),
+                  data.contactMessages.map((msg) => msg.createdAt),
+                  customStartDate,
+                  customEndDate
+                );
 
                 const maxTotal = Math.max(
                   ...chartSeries.map((d) => d.bookings + d.contacts),
@@ -1148,7 +1109,7 @@ export default function AdminDashboard() {
                         }`}
                     >
                       {data.cars.map((car, index) => {
-                        const isCarActive = carStatuses[car.slug] ?? true;
+                        const isCarActive = car.isActive !== false;
                         return (
                           <tr key={car.slug}>
                             <td className={`px-4 py-3 font-mono ${mutedText}`}>
@@ -1190,10 +1151,19 @@ export default function AdminDashboard() {
                                 isCarActive,
                                 isCarActive ? "Active" : "Inactive",
                                 () =>
-                                  setCarStatuses((prev) => ({
-                                    ...prev,
-                                    [car.slug]: !isCarActive,
-                                  }))
+                                  saveAndNotify(
+                                    {
+                                      ...data,
+                                      cars: data.cars.map((c, i) =>
+                                        i === index
+                                          ? { ...c, isActive: !isCarActive }
+                                          : c
+                                      ),
+                                    },
+                                    isCarActive
+                                      ? "Car hidden from website"
+                                      : "Car is live on website"
+                                  )
                               )}
                             </td>
                             <td className="px-4 py-3 text-right">
@@ -1597,7 +1567,7 @@ export default function AdminDashboard() {
                     Published:{" "}
                     {
                       data.blogPosts.filter(
-                        (p) => (blogStatuses[p.slug] ?? "Published") === "Published"
+                        (p) => (p.status ?? "Published") === "Published"
                       ).length
                     }
                   </span>
@@ -1605,7 +1575,7 @@ export default function AdminDashboard() {
                     Drafts:{" "}
                     {
                       data.blogPosts.filter(
-                        (p) => blogStatuses[p.slug] === "Draft"
+                        (p) => p.status === "Draft"
                       ).length
                     }
                   </span>
@@ -1636,11 +1606,8 @@ export default function AdminDashboard() {
                         readTime: blogDraft.readTime.trim(),
                         publishedAt: blogDraft.publishedAt.trim(),
                         excerpt: blogDraft.excerpt.trim(),
+                        status: blogDraft.status,
                       };
-                      setBlogStatuses((prev) => ({
-                        ...prev,
-                        [existing.slug]: blogDraft.status,
-                      }));
                       saveAndNotify(
                         { ...data, blogPosts: next },
                         "Updated blog post"
@@ -1661,6 +1628,7 @@ export default function AdminDashboard() {
                           src: "/images/blog/darjeeling-hills.jpg",
                           alt: "Bengal road trip",
                         },
+                        status: blogDraft.status,
                         sections: [
                           {
                             heading: "Route Overview",
@@ -1670,10 +1638,6 @@ export default function AdminDashboard() {
                           },
                         ],
                       };
-                      setBlogStatuses((prev) => ({
-                        ...prev,
-                        [slug]: blogDraft.status,
-                      }));
                       saveAndNotify(
                         { ...data, blogPosts: [post, ...data.blogPosts] },
                         "Added blog post"
@@ -1822,7 +1786,7 @@ export default function AdminDashboard() {
                     >
                       {data.blogPosts.map((post, index) => {
                         const status =
-                          blogStatuses[post.slug] ?? post.status ?? "Published";
+                          post.status ?? "Published";
                         return (
                           <tr key={post.slug}>
                             <td className={`px-4 py-3 font-mono ${mutedText}`}>
@@ -1864,13 +1828,25 @@ export default function AdminDashboard() {
                                 status === "Published",
                                 status,
                                 () =>
-                                  setBlogStatuses((prev) => ({
-                                    ...prev,
-                                    [post.slug]:
-                                      status === "Published"
-                                        ? "Draft"
-                                        : "Published",
-                                  }))
+                                  saveAndNotify(
+                                    {
+                                      ...data,
+                                      blogPosts: data.blogPosts.map((p, i) =>
+                                        i === index
+                                          ? {
+                                              ...p,
+                                              status:
+                                                status === "Published"
+                                                  ? "Draft"
+                                                  : "Published",
+                                            }
+                                          : p
+                                      ),
+                                    },
+                                    status === "Published"
+                                      ? "Post moved to drafts"
+                                      : "Post published"
+                                  )
                               )}
                             </td>
                             <td className="px-4 py-3 text-right">
@@ -2220,23 +2196,11 @@ export default function AdminDashboard() {
 
               {/* Change Admin Password */}
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  let activePass = "admin123";
-                  try {
-                    activePass =
-                      window.localStorage.getItem("bth_admin_password") ||
-                      "admin123";
-                  } catch {
-                    // Ignore
-                  }
-                  if (currentPassword !== activePass) {
-                    setPasswordMsg("Current password is incorrect.");
-                    return;
-                  }
-                  if (newPassword.length < 6) {
+                  if (newPassword.length < MIN_PASSWORD_LENGTH) {
                     setPasswordMsg(
-                      "New password must be at least 6 characters."
+                      `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`
                     );
                     return;
                   }
@@ -2245,12 +2209,10 @@ export default function AdminDashboard() {
                     return;
                   }
                   try {
-                    window.localStorage.setItem(
-                      "bth_admin_password",
-                      newPassword
-                    );
-                  } catch {
-                    // Ignore
+                    await changeAdminPassword(currentPassword, newPassword);
+                  } catch (err) {
+                    setPasswordMsg(errorMessage(err));
+                    return;
                   }
                   setCurrentPassword("");
                   setNewPassword("");

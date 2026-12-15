@@ -3,58 +3,13 @@
 import { useState } from "react";
 import { useSiteData } from "@/lib/adminStore";
 
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-}
-
-const FAQS: FaqItem[] = [
-  {
-    id: "response-time",
-    question: "How quickly do you confirm a booking enquiry?",
-    answer:
-      "Our Kolkata travel desk reviews every enquiry promptly during support hours (7:00 AM – 10:00 PM IST) and contacts you by phone or WhatsApp to confirm vehicle availability.",
-  },
-  {
-    id: "included-features",
-    question: "Are AC, GPS navigation, and Bluetooth included in every car?",
-    answer:
-      "Yes. Every car in our fleet—from 5-seater sedans and electric SUVs to 7-seater MPVs—comes equipped with cooling AC, GPS navigation, Bluetooth audio, and a clean, spacious cabin.",
-  },
-  {
-    id: "seating-options",
-    question: "Which seating capacities are available for families and groups?",
-    answer:
-      "We offer both 5-seater models (Honda City, MG ZS EV, Hyundai Creta) for city commutes or smaller families, and roomy 7-seater vehicles (Toyota Innova Crysta, Toyota Fortuner, Maruti Suzuki Ertiga) for larger groups and extra luggage.",
-  },
-  {
-    id: "outstation-trips",
-    question: "Can I enquire for outstation trips like Darjeeling, Dooars, or Digha?",
-    answer:
-      "Yes. You can request vehicles for multi-day hill journeys to Darjeeling, Kurseong, and Kalimpong, forest circuits in Dooars, or coastal getaways to Digha, Mandarmani, and Shantiniketan.",
-  },
-  {
-    id: "airport-transfers",
-    question: "Do you support Kolkata Airport pickups and drop-offs?",
-    answer:
-      "Yes. Simply mention Netaji Subhas Chandra Bose International Airport as your pickup location along with your arrival or departure date in the enquiry form.",
-  },
-  {
-    id: "no-advance-payment",
-    question: "Do I need to pay online while submitting a booking enquiry?",
-    answer:
-      "No online payment is needed to send an enquiry. Choose your preferred car, enter your travel dates and contact number, and our travel coordinator will get in touch to confirm your trip.",
-  },
-];
-
 interface FaqSectionProps {
   variant?: "home" | "contact";
 }
 
 export default function FaqSection({ variant = "home" }: FaqSectionProps) {
   const [data] = useSiteData();
-  const [openId, setOpenId] = useState<string | null>(FAQS[0].id);
+  const [openId, setOpenId] = useState<string | null>(data.faqs[0]?.id ?? null);
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));

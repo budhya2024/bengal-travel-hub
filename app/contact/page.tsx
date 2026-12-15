@@ -4,6 +4,7 @@ import ContactForm from "@/components/contact/ContactForm";
 import FaqSection from "@/components/shared/FaqSection";
 import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
+import { getSiteContent } from "@/lib/server/content";
 import {
   ArrowRightIcon,
   ClockIcon,
@@ -18,30 +19,15 @@ export const metadata: Metadata = {
     "Get in touch with Bengal Traveller Hub for car availability, outstation trip planning, airport pickups, and group travel enquiries across Kolkata and Bengal.",
 };
 
-const CONTACT_ITEMS = [
-  {
-    label: "Kolkata Travel Desk",
-    value: "Sector V, Salt Lake, Kolkata 700091, West Bengal",
-    icon: MapPinIcon,
-  },
-  {
-    label: "Phone & WhatsApp Enquiries",
-    value: "+91 98300 45678",
-    icon: PhoneIcon,
-  },
-  {
-    label: "Email",
-    value: "bookings@bengaltravellerhub.com",
-    icon: MailIcon,
-  },
-  {
-    label: "Support Hours",
-    value: "Daily, 7:00 AM – 10:00 PM IST",
-    icon: ClockIcon,
-  },
-];
-
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contact } = await getSiteContent();
+  const contactItems = [
+    { label: "Kolkata Travel Desk", value: contact.address, icon: MapPinIcon },
+    { label: "Phone & WhatsApp Enquiries", value: contact.phone, icon: PhoneIcon },
+    { label: "Email", value: contact.email, icon: MailIcon },
+    { label: "Support Hours", value: contact.supportHours, icon: ClockIcon },
+  ];
+  const mapQuery = contact.mapQuery || contact.address;
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
       <Header />
@@ -50,15 +36,9 @@ export default function ContactPage() {
         <section className="border-b border-slate-200/70 bg-white">
           <div className="container py-12 sm:py-14">
             <div className="max-w-2xl">
-              <p className="section-tagline">Contact Us</p>
-              <h1 className="page-heading mt-2.5">
-                Plan your next journey with our travel desk
-              </h1>
-              <p className="section-description mt-3">
-                Have questions about vehicle seating, luggage space, or custom
-                routes across Bengal? Reach out directly and we&apos;ll help you
-                pick the right car.
-              </p>
+              <p className="section-tagline">{contact.tagline}</p>
+              <h1 className="page-heading mt-2.5">{contact.heading}</h1>
+              <p className="section-description mt-3">{contact.description}</p>
             </div>
           </div>
         </section>
@@ -67,7 +47,7 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Contact Info Cards */}
             <div className="space-y-4 lg:col-span-5">
-              {CONTACT_ITEMS.map((item) => {
+              {contactItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
@@ -121,9 +101,7 @@ export default function ContactPage() {
                 <h2 className="section-heading">
                   Find Us in Salt Lake, Kolkata
                 </h2>
-                <p className="section-description">
-                  Sector V, Salt Lake, Kolkata 700091, West Bengal
-                </p>
+                <p className="section-description">{contact.address}</p>
               </div>
 
 
@@ -132,7 +110,7 @@ export default function ContactPage() {
             <div className="mt-5 overflow-hidden rounded-sm border border-slate-200 bg-white p-1.5 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)]">
               <iframe
                 title="Bengal Traveller Hub — Sector V, Salt Lake, Kolkata Location Map"
-                src="https://www.google.com/maps?q=Sector+V,+Salt+Lake,+Kolkata+700091,+West+Bengal&output=embed"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-[300px] w-full rounded-sm border-0 sm:h-[400px]"

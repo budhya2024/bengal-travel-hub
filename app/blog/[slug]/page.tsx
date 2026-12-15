@@ -7,12 +7,22 @@ import BlogSidebar from "@/components/blog/BlogSidebar";
 import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/shared/Icons";
-import { BLOG_POSTS, getBlogPostBySlug } from "@/lib/blog";
+import {
+  getPublishedPostBySlug,
+  getPublishedPosts,
+} from "@/lib/server/content";
 
-export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({
-    slug: post.slug,
-  }));
+// This page is entirely driven by the URL slug, so it renders as one blocking
+// unit instead of a generic App Shell. That lets content edited in the admin
+// panel regenerate cleanly and unknown slugs resolve straight to not-found.
+export const instant = false;
+
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts();
+  // Cache Components needs at least one param; new posts render on demand.
+  return posts.length > 0
+    ? posts.map((post) => ({ slug: post.slug }))
+    : [{ slug: "__no-posts__" }];
 }
 
 export async function generateMetadata({
@@ -21,7 +31,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublishedPostBySlug(slug);
 
   if (!post) {
     return {
@@ -30,8 +40,9 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${post.title} — Bengal Traveller Hub`,
-    description: post.excerpt,
+    // SEO fields from the admin blog editor, falling back to title/excerpt.
+    title: `${post.metaTitle || post.title} — Bengal Traveller Hub`,
+    description: post.metaDescription || post.excerpt,
   };
 }
 
@@ -41,13 +52,13 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublishedPostBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
-  const relatedPosts = BLOG_POSTS.filter((item) => item.slug !== post.slug).slice(
+  const relatedPosts = (await getPublishedPosts()).filter((item) => item.slug !== post.slug).slice(
     0,
     2
   );

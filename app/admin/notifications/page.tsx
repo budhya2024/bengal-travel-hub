@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminGate from "@/components/admin/AdminGate";
 import AdminNotificationsClient from "@/components/admin/AdminNotificationsClient";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminNotificationsPage() {
-  return <AdminNotificationsClient />;
+  return (
+    <AdminGate>
+      <AdminNotificationsClient />
+    </AdminGate>
+  );
 }

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useSiteData } from "@/lib/adminStore";
 import FooterSubscribeForm from "@/components/shared/FooterSubscribeForm";
 import { CarBrandIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/shared/Icons";
 
@@ -81,7 +84,17 @@ const SOCIAL_LINKS = [
   },
 ];
 
+const POPULAR_VEHICLES = [
+  { slug: "toyota-innova-crysta", label: "Toyota Innova Crysta (7 Seater)" },
+  { slug: "honda-city", label: "Honda City (5 Seater)" },
+  { slug: "mg-zs-ev", label: "MG ZS EV (Electric SUV)" },
+  { slug: "toyota-fortuner", label: "Toyota Fortuner (7 Seater)" },
+];
+
 export default function Footer() {
+  const [{ contact, cars }] = useSiteData();
+  // Only link to cars that are live (an admin may hide, rename or delete them).
+  const liveCarSlugs = new Set(cars.filter((car) => car.isActive !== false).map((car) => car.slug));
   return (
     <footer className="mt-auto border-t border-blue-900/20 bg-blue-950 text-blue-100">
       <div className="container py-12 sm:py-14">
@@ -180,38 +193,16 @@ export default function Footer() {
               Popular Vehicles
             </h3>
             <ul className="mt-3.5 space-y-2.5 text-sm text-blue-200">
-              <li>
-                <Link
-                  href="/cars/toyota-innova-crysta"
-                  className="transition-colors hover:text-white"
-                >
-                  Toyota Innova Crysta (7 Seater)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cars/honda-city"
-                  className="transition-colors hover:text-white"
-                >
-                  Honda City (5 Seater)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cars/mg-zs-ev"
-                  className="transition-colors hover:text-white"
-                >
-                  MG ZS EV (Electric SUV)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cars/toyota-fortuner"
-                  className="transition-colors hover:text-white"
-                >
-                  Toyota Fortuner (7 Seater)
-                </Link>
-              </li>
+              {POPULAR_VEHICLES.filter((item) => liveCarSlugs.has(item.slug)).map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/cars/${item.slug}`}
+                    className="transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -223,15 +214,15 @@ export default function Footer() {
             <ul className="mt-3.5 space-y-3 text-sm text-blue-200">
               <li className="flex items-start gap-2.5">
                 <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-white" />
-                <span>Sector V, Salt Lake, Kolkata 700091, West Bengal</span>
+                <span>{contact.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <PhoneIcon className="h-4 w-4 shrink-0 text-white" />
-                <span>+91 98300 45678</span>
+                <span>{contact.phone}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <MailIcon className="h-4 w-4 shrink-0 text-white" />
-                <span>bookings@bengaltravellerhub.com</span>
+                <span>{contact.email}</span>
               </li>
             </ul>
           </div>

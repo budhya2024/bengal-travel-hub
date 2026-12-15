@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AdminDashboard from "@/components/admin/AdminDashboard";
+import AdminGate from "@/components/admin/AdminGate";
 
 export const metadata: Metadata = {
   title: "Admin Panel — Bengal Traveller Hub",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <AdminDashboard />;
+  return (
+    <AdminGate>
+      <AdminDashboard />
+    </AdminGate>
+  );
 }

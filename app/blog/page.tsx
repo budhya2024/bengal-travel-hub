@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BlogListClient from "@/components/blog/BlogListClient";
 import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
-import { BLOG_POSTS } from "@/lib/blog";
+import { getPublishedPosts } from "@/lib/server/content";
 
 export const metadata: Metadata = {
   title: "Travel Blog — Bengal Traveller Hub",
@@ -10,7 +10,9 @@ export const metadata: Metadata = {
     "Road trip guides, destination tips, and vehicle recommendations for exploring Kolkata, Darjeeling, Dooars, and coastal Bengal.",
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  // Listing only needs summaries; strip article bodies from the client payload.
+  const posts = (await getPublishedPosts()).map((post) => ({ ...post, sections: [] }));
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
       <Header />
@@ -32,7 +34,7 @@ export default function BlogPage() {
         </section>
 
         <section className="container py-12 sm:py-16">
-          <BlogListClient posts={BLOG_POSTS} postsPerPage={3} />
+          <BlogListClient posts={posts} postsPerPage={3} />
         </section>
       </main>
 

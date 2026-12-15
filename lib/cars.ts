@@ -19,6 +19,8 @@ export interface Car {
   whyChoose?: { title: string; description: string }[];
   description: string;
   images: CarImage[];
+  /** Inactive cars stay in admin but are hidden from the public site. */
+  isActive?: boolean;
 }
 
 export const CARS: Car[] = [

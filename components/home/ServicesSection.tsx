@@ -13,64 +13,6 @@ import {
 } from "lucide-react";
 import { useSiteData } from "@/lib/adminStore";
 
-interface ServiceItem {
-  id: string;
-  title: string;
-  description: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const SERVICES: ServiceItem[] = [
-  {
-    id: "car-rental-with-driver",
-    title: "Car Rental With Driver",
-    description: "Travel in comfort with a professional driver.",
-    icon: UserCheck,
-  },
-  {
-    id: "business-car-rental",
-    title: "Business Car Rental",
-    description: "Flexible and reliable solutions for your business trips.",
-    icon: Briefcase,
-  },
-  {
-    id: "airport-transfer",
-    title: "Airport Transfer",
-    description: "Seamless pickup or drop-off right at the airport.",
-    icon: Plane,
-  },
-  {
-    id: "chauffeur-service",
-    title: "Chauffeur Service",
-    description: "Arrive in style with our premium chauffeur service.",
-    icon: CarFront,
-  },
-  {
-    id: "one-way-rentals",
-    title: "One-Way Rentals",
-    description: "Travel between cities without needing to return.",
-    icon: Route,
-  },
-  {
-    id: "long-term-rentals",
-    title: "Long-Term Rentals",
-    description: "Flexible rental options for a month or more.",
-    icon: CalendarClock,
-  },
-  {
-    id: "luxury-car-rental",
-    title: "Luxury Car Rental",
-    description: "Experience a top-tier vehicle for any special occasion.",
-    icon: Gem,
-  },
-  {
-    id: "corporate-solutions",
-    title: "Corporate Solutions",
-    description: "Customizable plans for your entire business.",
-    icon: Building2,
-  },
-];
-
 const SERVICE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "car-rental-with-driver": UserCheck,
   "business-car-rental": Briefcase,
@@ -84,8 +26,8 @@ const SERVICE_ICONS: Record<string, React.ComponentType<{ className?: string }>>
 
 export default function ServicesSection() {
   const [siteData] = useSiteData();
-  const [activeId, setActiveId] = useState<string>(SERVICES[0].id);
-  const serviceList = siteData.services.length > 0 ? siteData.services : SERVICES;
+  const serviceList = siteData.services;
+  const [activeId, setActiveId] = useState<string>(serviceList[0]?.id ?? "");
 
   return (
     <section

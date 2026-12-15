@@ -21,7 +21,8 @@ import {
   Underline,
   Upload,
 } from "lucide-react";
-import { useSiteData } from "@/lib/adminStore";
+import { errorMessage, uploadImage, useSiteData } from "@/lib/adminStore";
+import { escapeHtml, htmlToSections } from "@/lib/adminUtils";
 import { BlogPost } from "@/lib/blog";
 import AdminSidebarShell from "@/components/admin/AdminSidebarShell";
 
@@ -78,11 +79,22 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
   const [blogContent, setBlogContent] = useState(
     existingPost?.sections
       .map((s) =>
-        [s.heading ? `<h2>${s.heading}</h2>` : "", ...s.paragraphs.map((p) => `<p>${p}</p>`)].join("")
+        [
+          s.heading ? `<h2>${escapeHtml(s.heading)}</h2>` : "",
+          ...s.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`),
+        ].join("")
       )
       .join("") ?? ""
   );
   const [savedToast, setSavedToast] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [errorToast, setErrorToast] = useState<string | null>(null);
+
+  const showError = (message: string) => {
+    setErrorToast(message);
+    setTimeout(() => setErrorToast(null), 5000);
+  };
 
   const shellBg = darkMode
     ? "bg-[#090F1D] text-slate-100"
@@ -96,9 +108,13 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
     ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-red-500 focus:outline-none"
     : "w-full rounded-[4px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-950 focus:outline-none";
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || saving) return;
+    if (uploading) {
+      showError("Please wait for the image upload to finish.");
+      return;
+    }
 
     const cleanSlug =
       (postSlug || title)
@@ -111,11 +127,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
       .map((t) => t.trim())
       .filter(Boolean);
 
-    const plainParagraphs = blogContent
-      .replace(/<[^>]+>/g, "\n")
-      .split(/\n+/)
-      .map((p) => p.trim())
-      .filter(Boolean);
+    const contentSections = htmlToSections(blogContent);
 
     const updatedPost: BlogPost = {
       slug: cleanSlug,
@@ -132,23 +144,34 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
         src: imageSrc.trim() || "/images/blog/darjeeling-hills.jpg",
         alt: imageAlt.trim() || title.trim(),
       },
-      sections: [
-        {
-          paragraphs:
-            plainParagraphs.length > 0
-              ? plainParagraphs
-              : [excerpt.trim() || title.trim()],
-        },
-      ],
+      sections:
+        contentSections.length > 0
+          ? contentSections
+          : [{ paragraphs: [excerpt.trim() || title.trim()] }],
     };
 
-    const existingIndex = data.blogPosts.findIndex((p) => p.slug === slug);
+    const existingIndex = isNew
+      ? -1
+      : data.blogPosts.findIndex((p) => p.slug === slug);
+    const slugTaken = data.blogPosts.some(
+      (p, i) => p.slug === cleanSlug && i !== existingIndex
+    );
+    if (slugTaken || cleanSlug === "new") {
+      showError(`The URL slug "${cleanSlug}" is already in use. Please choose another.`);
+      return;
+    }
     const nextPosts =
       !isNew && existingIndex !== -1
         ? data.blogPosts.map((p, i) => (i === existingIndex ? updatedPost : p))
         : [updatedPost, ...data.blogPosts];
 
-    setData({ ...data, blogPosts: nextPosts });
+    setSaving(true);
+    const ok = await setData({ ...data, blogPosts: nextPosts });
+    setSaving(false);
+    if (!ok) {
+      showError("Could not save the post. Please check the details and try again.");
+      return;
+    }
     setSavedToast(true);
     setTimeout(() => {
       setSavedToast(false);
@@ -178,6 +201,15 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
               {isNew ? "Add New Blog Post" : "Edit Blog Post"}
             </h1>
           </div>
+
+          {errorToast && (
+            <span
+              role="alert"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              {errorToast}
+            </span>
+          )}
 
           {savedToast && (
             <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-green-600 px-3 py-1.5 text-xs font-semibold text-white">
@@ -390,10 +422,14 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
             </div>
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 cursor-pointer"
+              disabled={saving || uploading}
+              aria-busy={saving}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
             >
               <Save className="h-4 w-4" />
-              <span>{isNew ? "Publish Post" : "Update Post"}</span>
+              <span>
+                {saving ? "Saving..." : isNew ? "Publish Post" : "Update Post"}
+              </span>
             </button>
           </div>
 
@@ -499,21 +535,23 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
               }`}
             >
               <Upload className="h-4 w-4 text-red-500" />
-              <span>Upload Featured Image</span>
+              <span>{uploading ? "Uploading..." : "Upload Featured Image"}</span>
               <input
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    if (typeof reader.result === "string") {
-                      setImageSrc(reader.result);
-                    }
-                  };
-                  reader.readAsDataURL(file);
+                  e.target.value = "";
+                  setUploading(true);
+                  try {
+                    setImageSrc(await uploadImage(file, "blog"));
+                  } catch (err) {
+                    showError(errorMessage(err));
+                  } finally {
+                    setUploading(false);
+                  }
                 }}
               />
             </label>

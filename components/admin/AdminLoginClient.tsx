@@ -4,15 +4,14 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, ShieldCheck } from "lucide-react";
-
-const ADMIN_EMAIL = "admin@bengaltravellerhub.com";
-const ADMIN_PASS = "admin123";
+import { adminLogin, errorMessage, getAdminSession } from "@/lib/adminStore";
 
 export default function AdminLoginClient() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [darkMode] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -22,40 +21,34 @@ export default function AdminLoginClient() {
     }
   });
 
+  // Already signed in (valid server session)? Go straight to the dashboard.
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem("bth_admin_auth") === "true") {
-        router.replace("/admin");
-      }
-    } catch {
-      // Ignore
-    }
+    let cancelled = false;
+    getAdminSession()
+      .then(() => {
+        if (!cancelled) router.replace("/admin");
+      })
+      .catch(() => {
+        // Not signed in — stay on the login page.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    let expectedPass = ADMIN_PASS;
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
     try {
-      const savedPass = window.localStorage.getItem("bth_admin_password");
-      if (savedPass) expectedPass = savedPass;
-    } catch {
-      // Ignore
+      await adminLogin(email.trim().toLowerCase(), password);
+      setPassword("");
+      router.replace("/admin");
+    } catch (err) {
+      setError(errorMessage(err));
+      setSubmitting(false);
     }
-
-    if (
-      email.trim().toLowerCase() === ADMIN_EMAIL &&
-      password === expectedPass
-    ) {
-      try {
-        window.localStorage.setItem("bth_admin_auth", "true");
-      } catch {
-        // Ignore
-      }
-      setError(null);
-      router.push("/admin");
-      return;
-    }
-    setError("Invalid email or password.");
   };
 
   const shellBg = darkMode
@@ -97,6 +90,7 @@ export default function AdminLoginClient() {
               <input
                 type="email"
                 required
+                autoComplete="username"
                 placeholder="admin@bengaltravellerhub.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -114,6 +108,7 @@ export default function AdminLoginClient() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -130,24 +125,13 @@ export default function AdminLoginClient() {
 
           <button
             type="submit"
-            className="w-full rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="w-full rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
           >
-            Sign In to Admin
+            {submitting ? "Signing In..." : "Sign In to Admin"}
           </button>
         </form>
-
-        <div
-          className={`mt-5 rounded-[4px] border p-3 text-xs ${
-            darkMode
-              ? "border-[#24324B] bg-[#0F172A] text-slate-300"
-              : "border-slate-200 bg-slate-50 text-slate-600"
-          }`}
-        >
-          <p className="font-semibold">Demo Credentials:</p>
-          <p className="mt-0.5 font-mono">
-            {ADMIN_EMAIL} / {ADMIN_PASS}
-          </p>
-        </div>
 
         <div className="mt-5 text-center">
           <Link

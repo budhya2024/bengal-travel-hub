@@ -2,25 +2,34 @@
 
 import React, { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { addSubscriberRecord } from "@/lib/adminStore";
+import { errorMessage, subscribeEmail } from "@/lib/adminStore";
 import { getValidationBorderClass, isValidEmail } from "@/lib/validation";
 
 export default function FooterSubscribeForm() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const isEmailOk = isValidEmail(email);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     if (!isEmailOk) {
       setError("Please enter a valid email address.");
       return;
     }
 
     setError(null);
-    addSubscriberRecord(email, "Footer");
-    setSubscribed(true);
+    setSubmitting(true);
+    try {
+      await subscribeEmail(email.trim(), "Footer");
+      setSubscribed(true);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (subscribed) {
@@ -82,7 +91,9 @@ export default function FooterSubscribeForm() {
         </div>
         <button
           type="submit"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 cursor-pointer sm:w-36 sm:absolute sm:right-0 sm:bottom-0 sm:top-0"
+          disabled={submitting}
+          aria-busy={submitting}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70 sm:w-36 sm:absolute sm:right-0 sm:bottom-0 sm:top-0"
         >
           <span>Subscribe</span>
           <ArrowRight className="h-4 w-4" />

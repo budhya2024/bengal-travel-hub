@@ -18,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { adminLogout } from "@/lib/adminStore";
 
 const SIDEBAR_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -54,13 +55,13 @@ export default function AdminSidebarShell({
   const headingText = darkMode ? "text-white" : "text-blue-950";
   const mutedText = darkMode ? "text-slate-400" : "text-slate-500";
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     try {
-      window.localStorage.removeItem("bth_admin_auth");
+      await adminLogout();
     } catch {
-      // Ignore
+      // Session is cleared locally either way.
     }
-    router.push("/admin/login");
+    router.replace("/admin/login");
   };
 
   return (

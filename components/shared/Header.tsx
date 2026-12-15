@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarCheck, Phone } from "lucide-react";
 import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
+import { useSiteData } from "@/lib/adminStore";
+import { toTelHref } from "@/lib/validation";
 import { CarBrandIcon, CloseIcon, MenuIcon } from "@/components/shared/Icons";
 
 interface HeaderProps {
@@ -20,6 +22,8 @@ const NAV_LINKS = [
 
 export default function Header({ onOpenEnquiry }: HeaderProps) {
   const pathname = usePathname();
+  const [siteData] = useSiteData();
+  const phone = siteData.contact.phone;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [localEnquiryOpen, setLocalEnquiryOpen] = useState(false);
 
@@ -104,13 +108,13 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
 
             <div className="ml-4 flex items-stretch">
               <a
-                href="tel:+919830045678"
+                href={toTelHref(phone)}
                 className="hidden items-center gap-2 border-l border-blue-800/80 px-4 text-xs font-semibold tracking-wide text-blue-100 transition-colors hover:text-white xl:inline-flex"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-red-600">
                   <Phone className="h-3.5 w-3.5" />
                 </span>
-                <span>+91 98300 45678</span>
+                <span>{phone}</span>
               </a>
 
               <button
@@ -216,11 +220,11 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
           {/* Drawer Footer CTA */}
           <div className="border-t border-blue-900 bg-white p-4">
             <a
-              href="tel:+919830045678"
+              href={toTelHref(phone)}
               className="mb-3 flex items-center gap-2 px-1 text-xs font-semibold text-blue-200 hover:text-white"
             >
               <Phone className="h-3.5 w-3.5 text-red-700" />
-              <span>+91 98300 45678</span>
+              <span>{phone}</span>
             </a>
             <button
               type="button"

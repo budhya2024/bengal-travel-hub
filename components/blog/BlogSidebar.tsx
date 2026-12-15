@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Copy } from "lucide-react";
-import { addSubscriberRecord } from "@/lib/adminStore";
-import { BLOG_POSTS, BlogPost } from "@/lib/blog";
+import { errorMessage, subscribeEmail, useSiteData } from "@/lib/adminStore";
+import type { BlogPost } from "@/lib/blog";
 import { getValidationBorderClass, isValidEmail } from "@/lib/validation";
 
 interface BlogSidebarProps {
@@ -28,13 +28,16 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [siteData] = useSiteData();
+  const posts = siteData.blogPosts;
 
-  const latestPosts = BLOG_POSTS.filter(
+  const latestPosts = posts.filter(
     (item) => item.slug !== currentPost.slug
   ).slice(0, 3);
 
   const categories = Array.from(
-    BLOG_POSTS.reduce((acc, post) => {
+    posts.reduce((acc, post) => {
       const existing = acc.get(post.category);
       if (existing) {
         existing.count += 1;
@@ -64,15 +67,23 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
 
   const isEmailOk = isValidEmail(email);
 
-  const handleSubscribe = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     if (!isEmailOk) {
       setNewsletterError("Please enter a valid email address.");
       return;
     }
     setNewsletterError(null);
-    addSubscriberRecord(email, "Blog");
-    setSubscribed(true);
+    setSubmitting(true);
+    try {
+      await subscribeEmail(email.trim(), "Blog");
+      setSubscribed(true);
+    } catch (err) {
+      setNewsletterError(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -274,7 +285,10 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
         </h2>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {POPULAR_TAGS.map((tag) => {
+          {POPULAR_TAGS.filter((tag) =>
+            // Hide static tag links whose article was removed/unpublished.
+            posts.some((post) => `/blog/${post.slug}` === tag.href)
+          ).map((tag) => {
             const isCurrent = tag.href === `/blog/${currentPost.slug}`;
             return (
               <Link
@@ -358,9 +372,11 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
               )}
               <button
                 type="submit"
-                className="w-full rounded-sm bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer"
+                disabled={submitting}
+                aria-busy={submitting}
+                className="w-full rounded-sm bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
               >
-                Subscribe
+                {submitting ? "Subscribing..." : "Subscribe"}
               </button>
             </form>
           </>
