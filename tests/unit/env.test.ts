@@ -61,6 +61,18 @@ describe("getEnv", () => {
     expect(mod.getMailProvider()).toBe("resend");
   });
 
+  it("rejects placeholder or malformed email settings", async () => {
+    withEnv({ ADMIN_NOTIFY_EMAIL: "<inbox that should receive enquiry alerts>" });
+    let mod = await import("@/lib/server/env");
+    expect(() => mod.getEnv()).toThrow(/ADMIN_NOTIFY_EMAIL must be email addresses/);
+    withEnv({ MAIL_FROM: "Bengal Traveller Hub" });
+    mod = await import("@/lib/server/env");
+    expect(() => mod.getEnv()).toThrow(/MAIL_FROM must be/);
+    withEnv({ ADMIN_NOTIFY_EMAIL: "a@x.co, b@y.co", MAIL_FROM: "Hub <no-reply@x.co>" });
+    mod = await import("@/lib/server/env");
+    expect(mod.getEnv().ADMIN_NOTIFY_EMAIL).toBe("a@x.co, b@y.co");
+  });
+
   it("MAIL_PROVIDER=resend requires the API key", async () => {
     withEnv({ MAIL_PROVIDER: "resend" });
     const { getEnv } = await import("@/lib/server/env");

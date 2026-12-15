@@ -97,6 +97,21 @@ const EnvSchema = BaseEnvSchema.superRefine((env, ctx) => {
       "when IMAGE_PROVIDER=r2"
     );
   }
+  // Catch placeholders/typos at startup instead of failing silently per email.
+  const EMAIL = /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/;
+  if (env.ADMIN_NOTIFY_EMAIL) {
+    const bad = env.ADMIN_NOTIFY_EMAIL.split(",").map((e) => e.trim()).filter((e) => !EMAIL.test(e));
+    if (bad.length) {
+      ctx.addIssue({ code: "custom", path: ["ADMIN_NOTIFY_EMAIL"], message: `ADMIN_NOTIFY_EMAIL must be email addresses separated by commas (invalid: ${bad.join(", ")})` });
+    }
+  }
+  if (env.MAIL_FROM) {
+    const address = /<([^>]+)>\s*$/.exec(env.MAIL_FROM)?.[1] ?? env.MAIL_FROM.trim();
+    if (!EMAIL.test(address)) {
+      ctx.addIssue({ code: "custom", path: ["MAIL_FROM"], message: 'MAIL_FROM must be an email address or "Name <email@domain>"' });
+    }
+  }
+
   const mailProvider = env.MAIL_PROVIDER ?? (env.RESEND_API_KEY ? "resend" : "smtp");
   if (env.MAIL_PROVIDER === "resend") require(["RESEND_API_KEY"], "when MAIL_PROVIDER=resend");
   if (env.NODE_ENV === "production") {
