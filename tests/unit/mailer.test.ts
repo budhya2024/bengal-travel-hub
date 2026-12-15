@@ -47,7 +47,93 @@ async function loadMailer(env: Record<string, string>, sendImpl?: () => Promise<
   return { mailer, sendMail, createTransport };
 }
 
-afterEach(() => vi.doUnmock("nodemailer"));
+afterEach(() => {
+  vi.doUnmock("nodemailer");
+  vi.doUnmock("resend");
+});
+
+async function loadResendMailer(env: Record<string, string>, result: { data?: unknown; error?: unknown } = { data: { id: "em_1" } }) {
+  withEnv(env);
+  const sendEmail = vi.fn<(payload: Record<string, unknown>) => Promise<unknown>>(async () => ({ data: null, error: null, ...result }));
+  const keys: string[] = [];
+  vi.doMock("resend", () => ({
+    Resend: class {
+      emails = { send: sendEmail };
+      constructor(key: string) {
+        keys.push(key);
+      }
+    },
+  }));
+  const createTransport = vi.fn();
+  vi.doMock("nodemailer", () => ({ default: { createTransport } }));
+  const mailer = await import("@/lib/server/mailer");
+  return { mailer, sendEmail, keys, createTransport };
+}
+
+const RESEND_PROD = {
+  NODE_ENV: "production",
+  IMAGE_PROVIDER: "imagekit",
+  IMAGEKIT_PRIVATE_KEY: "k",
+  IMAGEKIT_URL_ENDPOINT: "https://ik.imagekit.io/x",
+  RESEND_API_KEY: "re_test_key",
+  MAIL_FROM: "Hub <no-reply@hub.test>",
+  ADMIN_NOTIFY_EMAIL: "ops@hub.test",
+};
+
+describe("mailer via Resend", () => {
+  it("uses Resend when RESEND_API_KEY is set (no SMTP needed)", async () => {
+    const { mailer, sendEmail, keys, createTransport } = await loadResendMailer(RESEND_PROD);
+    await mailer.notifyNewEnquiry(enquiry);
+    expect(keys).toEqual(["re_test_key"]);
+    expect(createTransport).not.toHaveBeenCalled();
+    expect(sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "Hub <no-reply@hub.test>",
+        to: ["ops@hub.test"],
+        subject: "New booking enquiry BTH-123456 — Honda City",
+        html: expect.stringContaining("&lt;script&gt;"),
+        text: expect.stringContaining("Pickup location"),
+      })
+    );
+  });
+
+  it("passes reply-to and sends the customer acknowledgement", async () => {
+    const { mailer, sendEmail } = await loadResendMailer(RESEND_PROD);
+    await mailer.notifyNewContactMessage(message);
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+    const [desk, customer] = sendEmail.mock.calls.map((c) => c[0]);
+    expect(desk.replyTo).toBe("dev@customer.test");
+    expect(customer.to).toEqual(["dev@customer.test"]);
+  });
+
+  it("logs Resend API errors without throwing", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { mailer } = await loadResendMailer(RESEND_PROD, { data: null, error: { name: "validation_error", message: "domain not verified" } });
+    await expect(mailer.notifyNewEnquiry(enquiry)).resolves.toBeUndefined();
+    expect(String(error.mock.calls[0][1])).toContain("domain not verified");
+  });
+
+  it("MAIL_PROVIDER=smtp overrides a present Resend key", async () => {
+    const { mailer, sendEmail, createTransport } = await loadResendMailer({
+      ...RESEND_PROD,
+      MAIL_PROVIDER: "smtp",
+      SMTP_HOST: "smtp.example.com",
+      SMTP_USER: "u",
+      SMTP_PASS: "p",
+    });
+    createTransport.mockReturnValue({ sendMail: vi.fn(async () => ({ messageId: "x" })) });
+    await mailer.notifyNewEnquiry(enquiry);
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(createTransport).toHaveBeenCalled();
+  });
+
+  it("is still off in development", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const { mailer, sendEmail } = await loadResendMailer({ ...RESEND_PROD, NODE_ENV: "development" });
+    await mailer.notifyNewEnquiry(enquiry);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
 
 describe("mailer in development", () => {
   it("never sends; logs instead", async () => {

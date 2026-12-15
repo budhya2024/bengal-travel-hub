@@ -67,6 +67,7 @@ In development, emails are **not sent** — they are logged to the console. Imag
 | `npm run db:seed -- --email <email> --password <new> --reset-admin-password` | Reset an admin's password (signs out their sessions) |
 | `npm run db:seed -- --help` | List all seed options |
 | `npm run db:seed -- --reset-content` | Overwrite all website content with defaults (leads kept) |
+| `npm run email:test -- --to you@example.com` | Send one real test email through Resend/SMTP (works in development; defaults to `ADMIN_NOTIFY_EMAIL`) |
 | `npm run images:cleanup` | Delete uploaded images no content uses (e.g. uploads abandoned without saving) that are older than 24 h (`-- --dry-run` to preview, `-- --min-age-hours N` to change the age) |
 | `npm run images:migrate` | Upload car/blog images that still point at local `/images/...` files to the image provider and update the database (`-- --dry-run` to preview). Run it after seeding or "Reset Defaults", which restore the local paths. |
 | `npm run db:studio` | Browse the database |

@@ -1,15 +1,21 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
-import { getEnv, isEmailEnabled } from "@/lib/server/env";
+import { Resend } from "resend";
+import { getEnv, getMailProvider, isEmailEnabled } from "@/lib/server/env";
 import type { ContactMessageRecord, EnquiryRecord } from "@/lib/siteData";
 
 /*
- * Transactional email. Delivery is ON only when NODE_ENV=production; in
- * development/test, messages are logged to the console instead so local form
- * testing never emails anyone.
+ * Transactional email via Resend (RESEND_API_KEY) or any SMTP server.
+ * Delivery is ON only when NODE_ENV=production; in development/test, messages
+ * are logged to the console instead so local form testing never emails anyone.
  */
 
-const globalForMail = globalThis as unknown as { __bthMailer?: Transporter };
+const globalForMail = globalThis as unknown as { __bthMailer?: Transporter; __bthResend?: Resend };
+
+function getResend(): Resend {
+  globalForMail.__bthResend ??= new Resend(getEnv().RESEND_API_KEY);
+  return globalForMail.__bthResend;
+}
 
 function getTransport(): Transporter {
   if (!globalForMail.__bthMailer) {
@@ -28,7 +34,7 @@ function getTransport(): Transporter {
   return globalForMail.__bthMailer;
 }
 
-interface Mail {
+export interface Mail {
   to: string | string[];
   subject: string;
   text: string;
@@ -36,14 +42,37 @@ interface Mail {
   replyTo?: string;
 }
 
+/**
+ * Delivers one email through the configured provider. Throws on failure.
+ * Ignores the production-only rule, so use it only for explicit sends
+ * (e.g. the email:test script); lead notifications go through send().
+ */
+export async function deliver(mail: Mail): Promise<{ id?: string }> {
+  const env = getEnv();
+  if (!env.MAIL_FROM) throw new Error("MAIL_FROM is not set.");
+  if (getMailProvider() === "resend") {
+    const { data, error } = await getResend().emails.send({
+      from: env.MAIL_FROM,
+      to: [mail.to].flat(),
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
+    });
+    if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
+    return { id: data?.id };
+  }
+  const info = await getTransport().sendMail({ from: env.MAIL_FROM, ...mail });
+  return { id: info.messageId };
+}
+
 async function send(mail: Mail): Promise<void> {
   if (!isEmailEnabled()) {
     console.info(`[mail:dev] Email delivery disabled outside production. Would send "${mail.subject}" to ${[mail.to].flat().join(", ")}`);
     return;
   }
-  const env = getEnv();
   try {
-    await getTransport().sendMail({ from: env.MAIL_FROM, ...mail });
+    await deliver(mail);
   } catch (err) {
     // Never fail the user's request because of email; the lead is already saved.
     console.error(`[mail] Failed to send "${mail.subject}":`, err);

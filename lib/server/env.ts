@@ -66,6 +66,9 @@ const BaseEnvSchema = z.object({
   R2_ENDPOINT: optionalString,
 
   // ── Email (only sent when NODE_ENV=production) ──────────────────────────
+  /** "resend" or "smtp". Default: resend when RESEND_API_KEY is set, else smtp. */
+  MAIL_PROVIDER: z.enum(["resend", "smtp"]).optional(),
+  RESEND_API_KEY: optionalString,
   SMTP_HOST: optionalString,
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: bool(false),
@@ -94,12 +97,13 @@ const EnvSchema = BaseEnvSchema.superRefine((env, ctx) => {
       "when IMAGE_PROVIDER=r2"
     );
   }
+  const mailProvider = env.MAIL_PROVIDER ?? (env.RESEND_API_KEY ? "resend" : "smtp");
+  if (env.MAIL_PROVIDER === "resend") require(["RESEND_API_KEY"], "when MAIL_PROVIDER=resend");
   if (env.NODE_ENV === "production") {
     require(["IMAGE_PROVIDER"], "in production");
-    require(
-      ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "MAIL_FROM", "ADMIN_NOTIFY_EMAIL"],
-      "in production (lead notification emails are enabled in production)"
-    );
+    const reason = "in production (lead notification emails are enabled in production)";
+    require(["MAIL_FROM", "ADMIN_NOTIFY_EMAIL"], reason);
+    if (mailProvider === "smtp") require(["SMTP_HOST", "SMTP_USER", "SMTP_PASS"], `${reason} when not using Resend`);
   }
 });
 
@@ -138,6 +142,12 @@ export function getDatabaseEnv(): Pick<Env, "DATABASE_URL" | "DATABASE_SSL" | "D
 }
 
 export const isProduction = () => getEnv().NODE_ENV === "production";
+
+/** Which service delivers email: Resend (API) or any SMTP server. */
+export const getMailProvider = (): "resend" | "smtp" => {
+  const env = getEnv();
+  return env.MAIL_PROVIDER ?? (env.RESEND_API_KEY ? "resend" : "smtp");
+};
 
 /** Emails are only delivered in production; in development they are logged. */
 export const isEmailEnabled = () => isProduction();

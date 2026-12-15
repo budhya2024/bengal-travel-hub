@@ -52,6 +52,21 @@ describe("getEnv", () => {
     expect(mod.isSecureCookie()).toBe(true);
   });
 
+  it("production with Resend needs no SMTP settings", async () => {
+    const { SMTP_HOST: _h, SMTP_USER: _u, SMTP_PASS: _p, ...rest } = PROD_OK;
+    void _h; void _u; void _p;
+    withEnv({ ...rest, RESEND_API_KEY: "re_x" });
+    const mod = await import("@/lib/server/env");
+    expect(mod.getEnv().NODE_ENV).toBe("production");
+    expect(mod.getMailProvider()).toBe("resend");
+  });
+
+  it("MAIL_PROVIDER=resend requires the API key", async () => {
+    withEnv({ MAIL_PROVIDER: "resend" });
+    const { getEnv } = await import("@/lib/server/env");
+    expect(() => getEnv()).toThrow(/RESEND_API_KEY is required/);
+  });
+
   it("COOKIE_SECURE=false overrides production default", async () => {
     withEnv({ ...PROD_OK, COOKIE_SECURE: "false" });
     const { isSecureCookie } = await import("@/lib/server/env");
