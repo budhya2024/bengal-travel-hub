@@ -64,12 +64,8 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
     existingPost?.status ?? "Published"
   );
   const [excerpt, setExcerpt] = useState(existingPost?.excerpt ?? "");
-  const [imageSrc, setImageSrc] = useState(
-    existingPost?.image.src ?? "/images/blog/darjeeling-hills.jpg"
-  );
-  const [imageAlt, setImageAlt] = useState(
-    existingPost?.image.alt ?? "Bengal road trip"
-  );
+  const [imageSrc, setImageSrc] = useState(existingPost?.image.src ?? "");
+  const [imageAlt, setImageAlt] = useState(existingPost?.image.alt ?? "");
   const [metaTitle, setMetaTitle] = useState(
     existingPost?.metaTitle ?? existingPost?.title ?? ""
   );
@@ -141,7 +137,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
       metaDescription: metaDescription.trim() || excerpt.trim(),
       status,
       image: {
-        src: imageSrc.trim() || "/images/blog/darjeeling-hills.jpg",
+        src: imageSrc.trim(),
         alt: imageAlt.trim() || title.trim(),
       },
       sections:
@@ -158,6 +154,10 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
     );
     if (slugTaken || cleanSlug === "new") {
       showError(`The URL slug "${cleanSlug}" is already in use. Please choose another.`);
+      return;
+    }
+    if (!imageSrc.trim()) {
+      showError("Please upload a featured image.");
       return;
     }
     const nextPosts =
@@ -519,13 +519,19 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
               <span>Featured Image</span>
             </h2>
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] border border-slate-200 bg-slate-100">
-              <Image
-                src={imageSrc || "/images/blog/darjeeling-hills.jpg"}
-                alt={imageAlt || title || "Featured preview"}
-                fill
-                sizes="320px"
-                className="object-cover"
-              />
+              {imageSrc ? (
+                <Image
+                  src={imageSrc}
+                  alt={imageAlt || title || "Featured preview"}
+                  fill
+                  sizes="320px"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-slate-400">
+                  <ImageIcon className="h-8 w-8" />
+                </div>
+              )}
             </div>
             <label
               className={`flex cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed px-3 py-2.5 text-xs font-semibold transition-colors ${

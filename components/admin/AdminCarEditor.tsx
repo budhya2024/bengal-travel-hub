@@ -58,15 +58,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
     ).join(", ")
   );
   const [carImages, setCarImages] = useState<CarImage[]>(
-    existingCar?.images && existingCar.images.length > 0
-      ? existingCar.images
-      : [
-          {
-            src: "/images/cars/honda-city-1.jpg",
-            alt: "Car exterior",
-            label: "Exterior",
-          },
-        ]
+    existingCar?.images ?? []
   );
   const [whyChooseItems, setWhyChooseItems] = useState<
     { title: string; description: string }[]
@@ -130,19 +122,10 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
       .map((f) => f.trim())
       .filter(Boolean);
 
-    const baseImages: CarImage[] =
-      carImages.length > 0
-        ? carImages.map((img, i) => ({
-            ...img,
-            alt: img.alt || `${name.trim()} photo ${i + 1}`,
-          }))
-        : [
-            {
-              src: "/images/cars/honda-city-1.jpg",
-              alt: `${name.trim()} exterior`,
-              label: "Exterior",
-            },
-          ];
+    const baseImages: CarImage[] = carImages.map((img, i) => ({
+      ...img,
+      alt: img.alt || `${name.trim()} photo ${i + 1}`,
+    }));
 
     const updatedCar: Car = {
       slug: cleanSlug,
@@ -171,6 +154,10 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
     );
     if (slugTaken || cleanSlug === "new") {
       showError(`The URL slug "${cleanSlug}" is already in use. Please choose another.`);
+      return;
+    }
+    if (carImages.length === 0) {
+      showError("Please upload at least one car image.");
       return;
     }
     const nextCars =

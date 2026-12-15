@@ -149,6 +149,16 @@ test.describe("admin content editing → public site", () => {
     await expect(page).toHaveURL(/\/admin\/cars\/new$/);
   });
 
+  test("Add Car › editor: a new car starts without photos and cannot be saved without one", async ({ page }) => {
+    await page.goto("/admin/cars/new");
+    await expect(page.getByText("Car Images (0)")).toBeVisible();
+    await page.getByPlaceholder("e.g. Toyota Innova Crysta").fill("No Photo Car");
+    await page.getByPlaceholder("toyota-innova-crysta").fill(`no-photo-${uid()}`);
+    await page.getByRole("button", { name: "Add Car to Fleet" }).click();
+    await expect(page.getByText("Please upload at least one car image.")).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/cars\/new$/);
+  });
+
   test("Add Car › editor: a rejected upload shows an error", async ({ page }) => {
     await page.goto("/admin/cars/new");
     await page.locator('input[type="file"]').setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("plain text") });
@@ -169,6 +179,14 @@ test.describe("admin content editing → public site", () => {
     });
     await body.blur(); // the editor commits its HTML when focus leaves, as when clicking Save
     await page.locator("select").filter({ has: page.locator('option[value="Draft"]') }).selectOption("Draft");
+
+    // A new post has no stock image: the preview is empty and publishing needs an upload.
+    await expect(page.locator('img[alt="Featured preview"], img[alt="' + title + '"]')).toHaveCount(0);
+    await page.getByRole("button", { name: "Publish Post" }).click();
+    await expect(page.getByText("Please upload a featured image.")).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: CAR_IMAGE });
+    await expect(page.getByText("Uploading...")).toBeHidden({ timeout: 15_000 });
+    await expect(page.locator(`img[src*="${encodeURIComponent(MOCK_URL)}"], img[src^="${MOCK_URL}"]`).first()).toBeAttached();
     await page.getByRole("button", { name: "Publish Post" }).click();
     await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
 
