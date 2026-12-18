@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,8 +20,9 @@ import {
   Save,
   Underline,
   Upload,
+  X,
 } from "lucide-react";
-import { errorMessage, uploadImage, useSiteData } from "@/lib/adminStore";
+import { errorMessage, uploadImage, useAdminSync, useSiteData } from "@/lib/adminStore";
 import { escapeHtml, htmlToSections } from "@/lib/adminUtils";
 import { BlogPost } from "@/lib/blog";
 import AdminSidebarShell from "@/components/admin/AdminSidebarShell";
@@ -87,9 +88,13 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
   const [uploading, setUploading] = useState(false);
   const [errorToast, setErrorToast] = useState<string | null>(null);
 
+  const adminSync = useAdminSync();
+  const errorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showError = (message: string) => {
     setErrorToast(message);
-    setTimeout(() => setErrorToast(null), 5000);
+    if (errorTimer.current) clearTimeout(errorTimer.current);
+    // Long enough to read; it can also be dismissed by clicking it.
+    errorTimer.current = setTimeout(() => setErrorToast(null), 15000);
   };
 
   const shellBg = darkMode
@@ -169,7 +174,10 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
     const ok = await setData({ ...data, blogPosts: nextPosts });
     setSaving(false);
     if (!ok) {
-      showError("Could not save the post. Please check the details and try again.");
+      // The store keeps the server's reason, e.g. "Seating: Must be at most 40 characters".
+      const reason = adminSync.lastError()?.replace(/^Could not save changes: /, "");
+      adminSync.clearError();
+      showError(`Could not save the post${reason ? `: ${reason}` : ". Please check the details and try again."}`);
       return;
     }
     setSavedToast(true);
@@ -203,12 +211,16 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
           </div>
 
           {errorToast && (
-            <span
+            <button
+              type="button"
               role="alert"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+              title="Dismiss"
+              onClick={() => setErrorToast(null)}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-left text-xs font-semibold text-white"
             >
               {errorToast}
-            </span>
+              <X className="h-3.5 w-3.5 shrink-0" />
+            </button>
           )}
 
           {savedToast && (
@@ -236,6 +248,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
                 className={`${inputCls} text-base font-semibold`}
                 placeholder="Enter blog post title..."
                 value={title}
+                maxLength={200}
                 onChange={(e) => {
                   setTitle(e.target.value);
                   if (isNew) {
@@ -258,6 +271,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
                 className={`${inputCls} font-mono text-xs`}
                 placeholder="darjeeling-road-trip-guide"
                 value={postSlug}
+                maxLength={120}
                 onChange={(e) => setPostSlug(e.target.value)}
               />
             </div>
@@ -271,6 +285,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
                 className={inputCls}
                 placeholder="Short summary shown on blog cards..."
                 value={excerpt}
+                maxLength={1000}
                 onChange={(e) => setExcerpt(e.target.value)}
               />
             </div>
@@ -382,6 +397,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
                 className={inputCls}
                 placeholder="SEO Meta Title"
                 value={metaTitle}
+                maxLength={200}
                 onChange={(e) => setMetaTitle(e.target.value)}
               />
             </div>
@@ -394,6 +410,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
                 className={inputCls}
                 placeholder="SEO Meta Description (140–160 characters recommended)"
                 value={metaDescription}
+                maxLength={400}
                 onChange={(e) => setMetaDescription(e.target.value)}
               />
             </div>
@@ -480,6 +497,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
                     className={inputCls}
                     placeholder="New category name"
                     value={newCategoryInput}
+                    maxLength={80}
                     onChange={(e) => setNewCategoryInput(e.target.value)}
                   />
                   <button
@@ -565,6 +583,7 @@ export default function AdminBlogEditor({ slug }: AdminBlogEditorProps) {
               className={inputCls}
               placeholder="Image Alt Text"
               value={imageAlt}
+              maxLength={300}
               onChange={(e) => setImageAlt(e.target.value)}
             />
           </div>

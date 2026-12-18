@@ -388,6 +388,8 @@ export function useAdminSync() {
   return {
     saving: snap.saving,
     error: snap.error,
+    /** The current error (read after a failed save, without waiting for a re-render). */
+    lastError: () => adminStore.getSnapshot().error,
     clearError: adminStore.clearError,
     resetContent: adminStore.resetContent,
     flush: adminStore.flushAll,

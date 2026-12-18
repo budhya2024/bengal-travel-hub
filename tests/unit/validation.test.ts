@@ -195,4 +195,17 @@ describe("admin schemas", () => {
     expect(r.success).toBe(false);
     if (!r.success) expect(firstIssue(r.error)).toBe("Enter a valid 10-digit phone number");
   });
+  it("firstIssue names the field for generic messages", () => {
+    const car = DEFAULT_SITE_DATA.cars[0];
+    const issue = (value: unknown) => {
+      const r = contentSchemas.cars.safeParse(value);
+      expect(r.success).toBe(false);
+      return r.success ? "" : firstIssue(r.error);
+    };
+    expect(issue([car, { ...car, slug: "x", seatingCapacity: "a".repeat(41) }])).toBe("Seating: Must be at most 40 characters");
+    expect(issue([{ ...car, keyFeatures: ["ok", "b".repeat(81)] }])).toBe("Key features 2: Must be at most 80 characters");
+    expect(issue([{ ...car, images: [car.images[0], { ...car.images[1], alt: "c".repeat(301) }] }])).toBe("Images 2 › Alt text: Must be at most 300 characters");
+    // Messages that already name the field are left alone.
+    expect(issue([{ ...car, name: " " }])).toBe("Car name is required");
+  });
 });

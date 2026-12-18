@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Plus, Save, Trash2, Upload, X } from "lucide-react";
-import { errorMessage, uploadImage, useSiteData } from "@/lib/adminStore";
+import { errorMessage, uploadImage, useAdminSync, useSiteData } from "@/lib/adminStore";
 import { Car, CarImage, FuelType, TransmissionType } from "@/lib/cars";
 import AdminSidebarShell from "@/components/admin/AdminSidebarShell";
 
@@ -81,9 +81,13 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
   const [uploading, setUploading] = useState(0);
   const [errorToast, setErrorToast] = useState<string | null>(null);
 
+  const adminSync = useAdminSync();
+  const errorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showError = (message: string) => {
     setErrorToast(message);
-    setTimeout(() => setErrorToast(null), 5000);
+    if (errorTimer.current) clearTimeout(errorTimer.current);
+    // Long enough to read; it can also be dismissed by clicking it.
+    errorTimer.current = setTimeout(() => setErrorToast(null), 15000);
   };
 
   const shellBg = darkMode
@@ -173,7 +177,10 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
     const ok = await setData({ ...data, cars: nextCars });
     setSaving(false);
     if (!ok) {
-      showError("Could not save the car. Please check the details and try again.");
+      // The store keeps the server's reason, e.g. "Seating: Must be at most 40 characters".
+      const reason = adminSync.lastError()?.replace(/^Could not save changes: /, "");
+      adminSync.clearError();
+      showError(`Could not save the car${reason ? `: ${reason}` : ". Please check the details and try again."}`);
       return;
     }
     setSavedToast(true);
@@ -206,12 +213,16 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
           </div>
 
           {errorToast && (
-            <span
+            <button
+              type="button"
               role="alert"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+              title="Dismiss"
+              onClick={() => setErrorToast(null)}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-left text-xs font-semibold text-white"
             >
               {errorToast}
-            </span>
+              <X className="h-3.5 w-3.5 shrink-0" />
+            </button>
           )}
 
           {savedToast && (
@@ -239,6 +250,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                   className={inputCls}
                   placeholder="e.g. Toyota Innova Crysta"
                   value={name}
+                  maxLength={120}
                   onChange={(e) => {
                     setName(e.target.value);
                     if (isNew) {
@@ -260,6 +272,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                   className={`${inputCls} font-mono text-xs`}
                   placeholder="toyota-innova-crysta"
                   value={carSlug}
+                  maxLength={120}
                   onChange={(e) => setCarSlug(e.target.value)}
                 />
               </div>
@@ -273,6 +286,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                 <input
                   className={inputCls}
                   value={subtitle}
+                  maxLength={160}
                   onChange={(e) => setSubtitle(e.target.value)}
                 />
               </div>
@@ -283,6 +297,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                 <input
                   className={inputCls}
                   value={seatingCapacity}
+                  maxLength={40}
                   onChange={(e) => setSeatingCapacity(e.target.value)}
                 />
               </div>
@@ -326,6 +341,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                 className={inputCls}
                 placeholder="Describe comfort, cabin space, and ideal routes..."
                 value={description}
+                maxLength={5000}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
@@ -404,6 +420,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                     className={inputCls}
                     placeholder="Reason Title"
                     value={item.title}
+                    maxLength={200}
                     onChange={(e) => {
                       const next = [...whyChooseItems];
                       next[idx] = { ...item, title: e.target.value };
@@ -415,6 +432,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                     className={inputCls}
                     placeholder="Reason description..."
                     value={item.description}
+                    maxLength={2000}
                     onChange={(e) => {
                       const next = [...whyChooseItems];
                       next[idx] = { ...item, description: e.target.value };
@@ -471,6 +489,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                         : "border-slate-200 bg-white text-slate-700"
                     }`}
                     value={img.label}
+                    maxLength={100}
                     placeholder="Label"
                     onChange={(e) => {
                       const next = [...carImages];

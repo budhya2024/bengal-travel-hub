@@ -199,10 +199,35 @@ export const bulkDeleteSchema = z.object({
   refs: z.array(z.string().trim().min(1).max(40)).min(1).max(5000),
 });
 
-/** First human-readable message from a Zod error. */
+const FIELD_LABELS: Record<string, string> = {
+  seatingCapacity: "Seating",
+  keyFeatures: "Key features",
+  allFeatures: "All features",
+  whyChoose: "Why choose",
+  src: "Image",
+  alt: "Alt text",
+};
+
+/** "images.2.alt" → "Images 3 › Alt text"; a leading list index is dropped (the item is the one being edited). */
+function fieldLabel(path: readonly PropertyKey[]): string {
+  const parts: string[] = [];
+  path.forEach((key, i) => {
+    if (typeof key === "number") {
+      if (i > 0 && parts.length) parts[parts.length - 1] += ` ${key + 1}`;
+      return;
+    }
+    const name = String(key);
+    const label = FIELD_LABELS[name] ?? name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+    parts.push(label.charAt(0).toUpperCase() + label.slice(1));
+  });
+  return parts.join(" › ");
+}
+
+/** First human-readable message from a Zod error, naming the field when the message doesn't. */
 export function firstIssue(error: z.ZodError): string {
   const issue = error.issues[0];
   if (!issue) return "Invalid request";
-  const path = issue.path.length ? `${issue.path.join(".")}: ` : "";
-  return issue.message.startsWith("Invalid") ? `${path}${issue.message}` : issue.message;
+  const label = fieldLabel(issue.path);
+  const generic = /^(Invalid|Must |Too (big|small)|Expected)/.test(issue.message);
+  return label && generic ? `${label}: ${issue.message}` : issue.message;
 }

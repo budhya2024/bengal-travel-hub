@@ -159,6 +159,29 @@ test.describe("admin content editing → public site", () => {
     await expect(page).toHaveURL(/\/admin\/cars\/new$/);
   });
 
+  test("Add Car › editor: a rejected save shows the server's reason and keeps the form", async ({ page }) => {
+    await page.goto("/admin/cars/new");
+    await page.getByPlaceholder("e.g. Toyota Innova Crysta").fill("Too Long Features");
+    await page.getByPlaceholder("toyota-innova-crysta").fill(`too-long-${uid()}`);
+    // Fields with a single limit can't take too much text…
+    const seating = fieldByLabel(page, "Seating");
+    await seating.fill("x".repeat(60));
+    await expect(seating).toHaveValue("x".repeat(40));
+    // …but each comma-separated feature is checked by the server.
+    await fieldByLabel(page, "Key Features \\(comma separated\\)").fill(`AC, ${"y".repeat(90)}`);
+    await page.locator('input[type="file"]').setInputFiles({ name: "front.jpg", mimeType: "image/jpeg", buffer: CAR_IMAGE });
+    await expect(page.getByText(/Uploading 1 image/)).toBeHidden({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Add Car to Fleet" }).click();
+    const alert = page.getByRole("alert").filter({ hasText: "Could not save the car" });
+    await expect(alert).toHaveText("Could not save the car: Key features 2: Must be at most 80 characters");
+    await page.waitForTimeout(6000); // still there after the old 5 s limit
+    await expect(alert).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/cars\/new$/);
+    await expect(page.getByPlaceholder("e.g. Toyota Innova Crysta")).toHaveValue("Too Long Features");
+    await alert.click();
+    await expect(alert).toBeHidden();
+  });
+
   test("Add Car › editor: a rejected upload shows an error", async ({ page }) => {
     await page.goto("/admin/cars/new");
     await page.locator('input[type="file"]').setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("plain text") });
