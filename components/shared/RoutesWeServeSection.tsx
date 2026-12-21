@@ -73,9 +73,9 @@ export default function RoutesWeServeSection({
           {data.routes.map((place) => (
             <li
               key={place}
-              className="flex items-center gap-2.5 text-sm font-medium text-blue-950"
+              className="flex items-center gap-2.5 text-sm font-medium text-neutral-950"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
                 <MapPinIcon className="h-3.5 w-3.5" />
               </span>
               <span>{place}</span>

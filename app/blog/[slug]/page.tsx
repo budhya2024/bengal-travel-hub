@@ -76,23 +76,23 @@ export default async function BlogPostPage({
           <div className="container py-8 sm:py-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="rounded-sm bg-red-600 px-2.5 py-1 font-semibold uppercase tracking-wider text-white">
+                <span className="rounded-sm bg-amber-400 px-2.5 py-1 font-semibold uppercase tracking-wider text-neutral-950">
                   {post.category}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                  <Calendar className="h-3.5 w-3.5 text-blue-900" />
+                  <Calendar className="h-3.5 w-3.5 text-neutral-800" />
                   {post.publishedAt}
                 </span>
                 <span className="text-slate-300">·</span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                  <Clock className="h-3.5 w-3.5 text-blue-900" />
+                  <Clock className="h-3.5 w-3.5 text-neutral-800" />
                   {post.readTime}
                 </span>
               </div>
 
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-blue-950 transition-colors hover:border-blue-950/30 hover:bg-blue-50/70"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-neutral-950 transition-colors hover:border-neutral-950/30 hover:bg-amber-50/70"
               >
                 <ArrowLeftIcon className="h-3.5 w-3.5" />
                 Back to Blog
@@ -131,7 +131,7 @@ export default async function BlogPostPage({
                   </div>
                   <figcaption className="flex items-center justify-between gap-3 px-6 py-3 text-xs text-slate-500 sm:px-10">
                     <span>{post.image.alt}</span>
-                    <span className="hidden shrink-0 font-medium text-blue-950 sm:inline">
+                    <span className="hidden shrink-0 font-medium text-neutral-950 sm:inline">
                       {post.category}
                     </span>
                   </figcaption>
@@ -140,14 +140,14 @@ export default async function BlogPostPage({
                 {/* Article Body */}
                 <div className="p-6 sm:p-10">
                   {sectionHeadings.length > 0 && (
-                    <div className="mb-8 rounded-sm border-l-4 border-red-600 bg-slate-50 px-5 py-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-blue-950">
+                    <div className="mb-8 rounded-sm border-l-4 border-amber-400 bg-slate-50 px-5 py-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-neutral-950">
                         In This Travel Guide
                       </p>
                       <ul className="mt-2 space-y-1 text-sm font-medium text-slate-700">
                         {sectionHeadings.map((heading) => (
                           <li key={heading} className="flex items-center gap-2">
-                            <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                             <span>{heading}</span>
                           </li>
                         ))}
@@ -159,7 +159,7 @@ export default async function BlogPostPage({
                     {post.sections.map((section, idx) => (
                       <section key={idx} className="space-y-4">
                         {section.heading && (
-                          <h2 className="border-l-4 border-red-600 pl-3.5 text-xl font-bold tracking-tight text-blue-950 sm:text-2xl">
+                          <h2 className="border-l-4 border-amber-400 pl-3.5 text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
                             {section.heading}
                           </h2>
                         )}
@@ -182,7 +182,7 @@ export default async function BlogPostPage({
                   <div className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-slate-200 bg-white pt-6 sm:flex-row sm:items-center">
                     <div className="max-w-lg">
 
-                      <h3 className="mt-1 text-lg font-bold tracking-tight text-blue-950 sm:text-xl">
+                      <h3 className="mt-1 text-lg font-bold tracking-tight text-neutral-950 sm:text-xl">
                         Ready to book a car for this route?
                       </h3>
                       <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
@@ -193,7 +193,7 @@ export default async function BlogPostPage({
                     <div className="flex shrink-0 flex-wrap gap-3">
                       <Link
                         href="/#fleet"
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-amber-400 px-5 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-amber-300"
                       >
                         Explore Fleet
                         <ArrowRightIcon className="h-4 w-4" />
@@ -208,10 +208,10 @@ export default async function BlogPostPage({
               <section className="mt-10">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-red-600">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">
                       Keep Reading
                     </p>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight text-blue-950">
+                    <h2 className="mt-1 text-xl font-bold tracking-tight text-neutral-950">
                       More Travel Guides
                     </h2>
                   </div>
@@ -236,14 +236,14 @@ export default async function BlogPostPage({
                       </div>
                       <div className="flex flex-1 flex-col p-5">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="rounded-sm bg-red-50 px-2 py-0.5 font-semibold text-red-700">
+                          <span className="rounded-sm bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
                             {related.category}
                           </span>
                           <span className="text-slate-500">
                             {related.readTime}
                           </span>
                         </div>
-                        <h3 className="mt-2.5 text-base font-semibold leading-snug tracking-tight text-blue-950 transition-colors group-hover:text-red-600">
+                        <h3 className="mt-2.5 text-base font-semibold leading-snug tracking-tight text-neutral-950 transition-colors group-hover:text-amber-600">
                           {related.title}
                         </h3>
                         <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">

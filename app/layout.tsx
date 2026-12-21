@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-red-100 selection:text-blue-950">
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-red-100 selection:text-neutral-950">
         <SiteDataProvider initialData={siteData}>
           {children}
           <FloatingContactButtons />

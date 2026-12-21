@@ -69,7 +69,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
                   >
                     <span
                       className={`text-sm font-semibold tracking-tight sm:text-base ${
-                        isOpen ? "text-blue-700" : "text-blue-950"
+                        isOpen ? "text-blue-700" : "text-neutral-950"
                       }`}
                     >
                       {item.question}

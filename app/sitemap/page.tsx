@@ -38,11 +38,11 @@ export default async function SiteMapPage() {
               aria-label="Breadcrumb"
               className="flex items-center gap-2 text-xs font-medium text-slate-500"
             >
-              <Link href="/" className="transition-colors hover:text-blue-950">
+              <Link href="/" className="transition-colors hover:text-neutral-950">
                 Home
               </Link>
               <span className="text-slate-300">/</span>
-              <span className="font-semibold text-red-600">Site Map</span>
+              <span className="font-semibold text-amber-600">Site Map</span>
             </nav>
 
             <div className="mt-4 max-w-2xl">
@@ -60,10 +60,10 @@ export default async function SiteMapPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {/* Core Pages */}
             <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.05)]">
-              <p className="text-xs font-semibold uppercase tracking-widest text-red-600">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">
                 Main Navigation
               </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-blue-950">
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-neutral-950">
                 Core Pages
               </h2>
               <ul className="mt-4 space-y-3 border-t border-slate-100 pt-4">
@@ -71,9 +71,9 @@ export default async function SiteMapPage() {
                   <li key={page.href}>
                     <Link
                       href={page.href}
-                      className="group block rounded-sm border border-slate-100 bg-slate-50/70 p-3 transition-colors hover:border-blue-900/25 hover:bg-blue-50/50"
+                      className="group block rounded-sm border border-slate-100 bg-slate-50/70 p-3 transition-colors hover:border-neutral-800/25 hover:bg-amber-50/50"
                     >
-                      <span className="flex items-center justify-between text-sm font-semibold text-blue-950 group-hover:text-red-600">
+                      <span className="flex items-center justify-between text-sm font-semibold text-neutral-950 group-hover:text-amber-600">
                         {page.label}
                         <ArrowRightIcon className="h-3.5 w-3.5" />
                       </span>
@@ -88,10 +88,10 @@ export default async function SiteMapPage() {
 
             {/* Vehicles */}
             <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.05)]">
-              <p className="text-xs font-semibold uppercase tracking-widest text-red-600">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">
                 Curated Fleet ({CARS.length})
               </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-blue-950">
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-neutral-950">
                 Car Detail Pages
               </h2>
               <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-4">
@@ -99,17 +99,17 @@ export default async function SiteMapPage() {
                   <li key={car.slug}>
                     <Link
                       href={`/cars/${car.slug}`}
-                      className="group flex items-center justify-between rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-blue-900/25 hover:bg-blue-50/50"
+                      className="group flex items-center justify-between rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-neutral-800/25 hover:bg-amber-50/50"
                     >
                       <div>
-                        <span className="block text-sm font-semibold text-blue-950 group-hover:text-red-600">
+                        <span className="block text-sm font-semibold text-neutral-950 group-hover:text-amber-600">
                           {car.name}
                         </span>
                         <span className="block text-xs text-slate-500">
                           {car.seatingCapacity} · {car.fuelType}
                         </span>
                       </div>
-                      <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-red-600" />
+                      <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-amber-600" />
                     </Link>
                   </li>
                 ))}
@@ -118,10 +118,10 @@ export default async function SiteMapPage() {
 
             {/* Travel Guides */}
             <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.05)]">
-              <p className="text-xs font-semibold uppercase tracking-widest text-red-600">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">
                 Travel Journal ({BLOG_POSTS.length})
               </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-blue-950">
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-neutral-950">
                 Blog Articles
               </h2>
               <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-4">
@@ -129,17 +129,17 @@ export default async function SiteMapPage() {
                   <li key={post.slug}>
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="group flex items-start justify-between gap-2 rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-blue-900/25 hover:bg-blue-50/50"
+                      className="group flex items-start justify-between gap-2 rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-neutral-800/25 hover:bg-amber-50/50"
                     >
                       <div>
-                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-red-600">
+                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-amber-600">
                           {post.category}
                         </span>
-                        <span className="mt-0.5 block text-sm font-semibold leading-snug text-blue-950 group-hover:text-red-600">
+                        <span className="mt-0.5 block text-sm font-semibold leading-snug text-neutral-950 group-hover:text-amber-600">
                           {post.title}
                         </span>
                       </div>
-                      <ArrowRightIcon className="mt-1 h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-red-600" />
+                      <ArrowRightIcon className="mt-1 h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-amber-600" />
                     </Link>
                   </li>
                 ))}
@@ -148,10 +148,10 @@ export default async function SiteMapPage() {
 
             {/* Policies & Sitemap */}
             <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.05)]">
-              <p className="text-xs font-semibold uppercase tracking-widest text-red-600">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">
                 Trust &amp; Governance
               </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-blue-950">
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-neutral-950">
                 Policies &amp; Index
               </h2>
               <ul className="mt-4 space-y-2.5 border-t border-slate-100 pt-4">
@@ -159,12 +159,12 @@ export default async function SiteMapPage() {
                   <li key={policy.href}>
                     <Link
                       href={policy.href}
-                      className="group flex items-center justify-between rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 text-sm font-semibold text-blue-950 transition-colors hover:border-blue-900/25 hover:bg-blue-50/50 group-hover:text-red-600"
+                      className="group flex items-center justify-between rounded-sm border border-slate-100 bg-slate-50/70 px-3 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:border-neutral-800/25 hover:bg-amber-50/50 group-hover:text-amber-600"
                     >
-                      <span className="group-hover:text-red-600">
+                      <span className="group-hover:text-amber-600">
                         {policy.label}
                       </span>
-                      <ArrowRightIcon className="h-3.5 w-3.5 text-slate-400 group-hover:text-red-600" />
+                      <ArrowRightIcon className="h-3.5 w-3.5 text-slate-400 group-hover:text-amber-600" />
                     </Link>
                   </li>
                 ))}

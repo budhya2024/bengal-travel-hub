@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Bell,
   CarFront,
   ExternalLink,
   FileText,
@@ -14,26 +15,27 @@ import {
   Menu,
   PhoneCall,
   Settings,
-  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
+import { CarBrandIcon } from "@/components/shared/Icons";
 import { adminLogout } from "@/lib/adminStore";
 
 const SIDEBAR_ITEMS = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "leads", label: "Leads / Enquiries", icon: Inbox },
-  { id: "home", label: "Home Page", icon: Home },
-  { id: "cars", label: "Add Car", icon: CarFront },
-  { id: "blog", label: "Blog Posts", icon: FileText },
-  { id: "about", label: "About Us", icon: Users },
-  { id: "contact", label: "Contact Us", icon: PhoneCall },
-  { id: "policies", label: "Policy Pages", icon: FileText },
-  { id: "settings", label: "Settings", icon: Settings },
+  { id: "overview", label: "Overview", icon: LayoutDashboard, href: "/admin" },
+  { id: "leads", label: "Leads / Enquiries", icon: Inbox, href: "/admin" },
+  { id: "notifications", label: "Notifications", icon: Bell, href: "/admin/notifications" },
+  { id: "home", label: "Home Page", icon: Home, href: "/admin" },
+  { id: "cars", label: "Add Car", icon: CarFront, href: "/admin" },
+  { id: "blog", label: "Blog Posts", icon: FileText, href: "/admin" },
+  { id: "about", label: "About Us", icon: Users, href: "/admin" },
+  { id: "contact", label: "Contact Us", icon: PhoneCall, href: "/admin" },
+  { id: "policies", label: "Policy Pages", icon: FileText, href: "/admin" },
+  { id: "settings", label: "Settings", icon: Settings, href: "/admin" },
 ] as const;
 
 interface AdminSidebarShellProps {
-  activeSection: "overview" | "blog" | "cars";
+  activeSection: "overview" | "blog" | "cars" | "notifications";
   darkMode: boolean;
   children: React.ReactNode;
 }
@@ -52,7 +54,7 @@ export default function AdminSidebarShell({
   const surface = darkMode
     ? "bg-[#131C31] border-[#24324B]"
     : "bg-white border-slate-200";
-  const headingText = darkMode ? "text-white" : "text-blue-950";
+  const headingText = darkMode ? "text-white" : "text-neutral-950";
   const mutedText = darkMode ? "text-slate-400" : "text-slate-500";
 
   const handleLogout = async () => {
@@ -82,8 +84,8 @@ export default function AdminSidebarShell({
             }`}
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-red-600 text-white">
-              <ShieldCheck className="h-4 w-4" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
+              <CarBrandIcon className="h-4 w-4" />
             </span>
             <div>
               <p className={`text-sm font-bold leading-tight ${headingText}`}>
@@ -109,13 +111,13 @@ export default function AdminSidebarShell({
             return (
               <Link
                 key={item.id}
-                href="/admin"
+                href={item.href}
                 onClick={() => setMobileNavOpen(false)}
                 className={`flex w-full items-center gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-sm font-medium transition-colors ${active
-                  ? "bg-red-600 text-white"
+                  ? "bg-amber-400 text-neutral-950"
                   : darkMode
                     ? "text-slate-300 hover:bg-[#1B2742] hover:text-white"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-blue-950"
+                    : "text-slate-700 hover:bg-slate-100 hover:text-neutral-950"
                   }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -133,7 +135,7 @@ export default function AdminSidebarShell({
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-amber-400 px-3 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:bg-amber-300 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Logout</span>
@@ -148,7 +150,7 @@ export default function AdminSidebarShell({
             onClick={() => setMobileNavOpen(true)}
             className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-semibold ${darkMode
               ? "border-[#24324B] bg-[#131C31] text-slate-200"
-              : "border-slate-200 bg-white text-blue-950"
+              : "border-slate-200 bg-white text-neutral-950"
               }`}
           >
             <Menu className="h-4 w-4" />

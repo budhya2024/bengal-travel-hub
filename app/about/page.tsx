@@ -65,10 +65,10 @@ export default async function AboutPage() {
                   key={idx}
                   className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white">
                     <Icon className="h-5 w-5 text-white" />
                   </span>
-                  <h3 className="mt-4 text-lg font-semibold tracking-tight text-blue-950">
+                  <h3 className="mt-4 text-lg font-semibold tracking-tight text-neutral-950">
                     {pillar.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -105,13 +105,13 @@ export default async function AboutPage() {
                     className="flex flex-col rounded-sm border border-slate-200 bg-[#F8FAFC] p-6"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
                         <Icon className="h-5 w-5" />
                       </span>
 
 
                     </div>
-                    <h3 className="mt-4 text-base font-bold tracking-tight text-blue-950">
+                    <h3 className="mt-4 text-base font-bold tracking-tight text-neutral-950">
                       {item.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">

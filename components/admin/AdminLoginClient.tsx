@@ -3,13 +3,16 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { CarBrandIcon } from "@/components/shared/Icons";
 import { adminLogin, errorMessage, getAdminSession } from "@/lib/adminStore";
 
 export default function AdminLoginClient() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [darkMode] = useState(() => {
@@ -57,11 +60,11 @@ export default function AdminLoginClient() {
   const surface = darkMode
     ? "bg-[#131C31] border-[#24324B]"
     : "bg-white border-slate-200";
-  const headingText = darkMode ? "text-white" : "text-blue-950";
+  const headingText = darkMode ? "text-white" : "text-neutral-950";
   const mutedText = darkMode ? "text-slate-400" : "text-slate-500";
   const inputCls = darkMode
-    ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] py-2.5 pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-red-500 focus:outline-none"
-    : "w-full rounded-[4px] border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-950 focus:outline-none";
+    ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] py-2.5 pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
+    : "w-full rounded-[4px] border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none";
 
   return (
     <div
@@ -69,8 +72,8 @@ export default function AdminLoginClient() {
     >
       <div className={`w-full max-w-md rounded-[4px] border p-6 shadow-sm sm:p-8 ${surface}`}>
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-red-600 text-white">
-            <ShieldCheck className="h-5 w-5" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
+            <CarBrandIcon className="h-5 w-5" />
           </span>
           <div>
             <h1 className={`text-lg font-bold ${headingText}`}>
@@ -100,25 +103,65 @@ export default function AdminLoginClient() {
           </div>
 
           <div>
-            <label className={`mb-1.5 block text-xs font-medium ${mutedText}`}>
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className={`block text-xs font-medium ${mutedText}`}>
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowForgot((prev) => !prev)}
+                className="text-xs font-semibold text-amber-600 hover:underline cursor-pointer"
+              >
+                Forgot Password?
+              </button>
+            </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 autoComplete="current-password"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={inputCls}
+                className={`${inputCls} pr-10`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
             </div>
           </div>
 
+          {showForgot && (
+            <div
+              className={`rounded-[4px] border p-3 text-xs ${
+                darkMode
+                  ? "border-[#24324B] bg-[#0F172A] text-slate-300"
+                  : "border-amber-200 bg-amber-50 text-neutral-900"
+              }`}
+            >
+              <p className="font-semibold">Need a password reset?</p>
+              <p className="mt-1">
+                Contact the Bengal Traveller Hub administrator at{" "}
+                <span className="font-medium">
+                  bookings@bengaltravellerhub.com
+                </span>{" "}
+                or call <span className="font-medium">+91 98300 45678</span>.
+              </p>
+            </div>
+          )}
+
           {error && (
-            <p className="rounded-[4px] bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+            <p className="rounded-[4px] bg-red-50 px-3 py-2 text-xs font-medium text-amber-600">
               {error}
             </p>
           )}
@@ -127,19 +170,14 @@ export default function AdminLoginClient() {
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            className="w-full rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
+            className="w-full rounded-[4px] bg-amber-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-amber-300 cursor-pointer disabled:cursor-wait disabled:opacity-70"
           >
             {submitting ? "Signing In..." : "Sign In to Admin"}
           </button>
         </form>
 
         <div className="mt-5 text-center">
-          <Link
-            href="/"
-            className={`text-xs font-medium hover:underline ${mutedText}`}
-          >
-            ← Back to Website
-          </Link>
+
         </div>
       </div>
     </div>

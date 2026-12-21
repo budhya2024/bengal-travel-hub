@@ -21,13 +21,37 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const { contact } = await getSiteContent();
-  const contactItems = [
-    { label: "Kolkata Travel Desk", value: contact.address, icon: MapPinIcon },
-    { label: "Phone & WhatsApp Enquiries", value: contact.phone, icon: PhoneIcon },
-    { label: "Email", value: contact.email, icon: MailIcon },
-    { label: "Support Hours", value: contact.supportHours, icon: ClockIcon },
-  ];
   const mapQuery = contact.mapQuery || contact.address;
+  const contactItems = [
+    {
+      label: "Kolkata Travel Desk",
+      value: contact.address,
+      icon: MapPinIcon,
+      href: `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`,
+      external: true,
+    },
+    {
+      label: "Phone & WhatsApp Enquiries",
+      value: contact.phone,
+      icon: PhoneIcon,
+      href: `tel:${contact.phone.replace(/[^+\d]/g, "")}`,
+      external: false,
+    },
+    {
+      label: "Email",
+      value: contact.email,
+      icon: MailIcon,
+      href: `mailto:${contact.email}`,
+      external: false,
+    },
+    {
+      label: "Support Hours",
+      value: contact.supportHours,
+      icon: ClockIcon,
+      href: null,
+      external: false,
+    },
+  ];
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
       <Header />
@@ -54,15 +78,26 @@ export default async function ContactPage() {
                     key={item.label}
                     className="flex items-start gap-4 rounded-sm border border-slate-200/80 bg-white p-5 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-950 text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white">
                       <Icon className="h-5 w-5 text-white" />
                     </span>
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                         {item.label}
                       </p>
-                      <p className="mt-1 text-sm font-medium text-blue-950">
-                        {item.value}
+                      <p className="mt-1 text-sm font-medium text-neutral-950">
+                        {item.href ? (
+                          <a
+                            href={item.href}
+                            target={item.external ? "_blank" : undefined}
+                            rel={item.external ? "noopener noreferrer" : undefined}
+                            className="transition-colors hover:text-amber-600"
+                          >
+                            {item.value}
+                          </a>
+                        ) : (
+                          item.value
+                        )}
                       </p>
                     </div>
                   </div>
@@ -70,7 +105,7 @@ export default async function ContactPage() {
               })}
 
               <div className="rounded-sm border border-slate-200/80 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]">
-                <h2 className="text-base font-semibold text-blue-950">
+                <h2 className="text-base font-semibold text-neutral-950">
                   Looking to pick a car first?
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
@@ -79,7 +114,7 @@ export default async function ContactPage() {
                 </p>
                 <Link
                   href="/#fleet"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 hover:text-amber-700"
                 >
                   Browse Available Cars
                   <ArrowRightIcon className="h-4 w-4" />
@@ -101,7 +136,14 @@ export default async function ContactPage() {
                 <h2 className="section-heading">
                   Find Us in Salt Lake, Kolkata
                 </h2>
-                <p className="section-description">{contact.address}</p>
+                <a
+                  href={`https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="section-description inline-block transition-colors hover:text-amber-600"
+                >
+                  {contact.address}
+                </a>
               </div>
 
 

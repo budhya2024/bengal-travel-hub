@@ -66,22 +66,22 @@ export default function ServicesSection() {
                 onMouseEnter={() => setActiveId(service.id)}
                 onClick={() => setActiveId(service.id)}
                 className={`group flex flex-col justify-between rounded-xl border p-3.5 transition-all duration-300 cursor-pointer sm:p-6 ${isActive
-                  ? "border-red-600 bg-red-600 text-white shadow-[0_12px_28px_-8px_rgba(220,38,38,0.32)]"
-                  : "border-slate-200/80 bg-[#F8FAFC] text-blue-950 hover:border-blue-950/20 hover:bg-white hover:shadow-[0_10px_24px_-8px_rgba(11,30,61,0.12)]"
+                  ? "border-amber-400 bg-amber-400 text-neutral-950 shadow-[0_12px_28px_-8px_rgba(220,38,38,0.32)]"
+                  : "border-slate-200/80 bg-[#F8FAFC] text-neutral-950 hover:border-neutral-950/20 hover:bg-white hover:shadow-[0_10px_24px_-8px_rgba(11,30,61,0.12)]"
                   }`}
               >
                 <div>
                   <span
                     className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-11 sm:w-11 ${isActive
-                      ? "bg-white text-red-600 shadow-xs"
-                      : "border border-slate-200/80 bg-white text-blue-950"
+                      ? "bg-white text-amber-600 shadow-xs"
+                      : "border border-slate-200/80 bg-white text-neutral-950"
                       }`}
                   >
                     <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
 
                   <h3
-                    className={`mt-3 text-sm font-semibold leading-snug tracking-tight sm:mt-6 sm:text-lg ${isActive ? "text-white" : "text-blue-950"
+                    className={`mt-3 text-sm font-semibold leading-snug tracking-tight sm:mt-6 sm:text-lg ${isActive ? "text-white" : "text-neutral-950"
                       }`}
                   >
                     {service.title}

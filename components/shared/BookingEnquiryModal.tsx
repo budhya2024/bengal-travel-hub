@@ -62,12 +62,12 @@ function BookingEnquiryDialogContent({
           </button>
 
           <div className="pr-8">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-red-600">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-600">
               {car ? `${car.name} · ${car.seatingCapacity}` : ""}
             </p>
             <h2
               id="enquiry-modal-title"
-              className="mt-1 text-xl font-bold tracking-tight text-blue-950"
+              className="mt-1 text-xl font-bold tracking-tight text-neutral-950"
             >
               {isCallback ? "Request a Call Back" : "Booking Enquiry"}
             </h2>
@@ -77,7 +77,7 @@ function BookingEnquiryDialogContent({
                   Share your details below for a quick callback, or call{" "}
                   <a
                     href="tel:+919830045678"
-                    className="font-semibold text-blue-950 underline hover:text-red-600"
+                    className="font-semibold text-neutral-950 underline hover:text-amber-600"
                   >
                     +91 98300 45678
                   </a>

@@ -73,7 +73,7 @@ export interface EnquiryRecord {
   carName: string;
   pickupDate: string;
   pickupLocation: string;
-  status?: "New" | "Contacted" | "Confirmed";
+  status?: "New" | "Pending" | "Contacted" | "Confirmed" | "Cancelled";
   createdAt: string;
 }
 

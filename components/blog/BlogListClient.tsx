@@ -55,16 +55,16 @@ export default function BlogListClient({
 
             <div className="flex flex-1 flex-col p-5 sm:p-6">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-sm bg-red-50 px-2.5 py-0.5 font-semibold text-red-700">
+                <span className="rounded-sm bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
                   {post.category}
                 </span>
                 <span className="text-slate-500">{post.readTime}</span>
               </div>
 
-              <h2 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-blue-950">
+              <h2 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-neutral-950">
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="transition-colors hover:text-red-600"
+                  className="transition-colors hover:text-amber-600"
                 >
                   {post.title}
                 </Link>
@@ -77,7 +77,7 @@ export default function BlogListClient({
               <div className="mt-5 border-t border-slate-100 pt-4">
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 transition-colors hover:text-red-700"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 transition-colors hover:text-amber-700"
                 >
                   Read Article
                   <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -93,10 +93,10 @@ export default function BlogListClient({
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row">
           <p className="text-xs font-medium text-slate-500 sm:text-sm">
             Showing{" "}
-            <span className="font-semibold text-blue-950">
+            <span className="font-semibold text-neutral-950">
               {startIndex + 1}–{startIndex + paginatedPosts.length}
             </span>{" "}
-            of <span className="font-semibold text-blue-950">{posts.length}</span>{" "}
+            of <span className="font-semibold text-neutral-950">{posts.length}</span>{" "}
             articles
           </p>
 
@@ -108,7 +108,7 @@ export default function BlogListClient({
               type="button"
               onClick={() => handlePageChange(safePage - 1)}
               disabled={safePage === 1}
-              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-blue-950 transition-colors hover:border-blue-950/30 hover:bg-blue-50/70 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer sm:text-sm"
+              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:border-neutral-950/30 hover:bg-amber-50/70 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer sm:text-sm"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -125,8 +125,8 @@ export default function BlogListClient({
                   aria-current={isCurrent ? "page" : undefined}
                   className={`inline-flex h-9 min-w-[36px] items-center justify-center rounded-sm border px-3 text-xs font-semibold transition-colors cursor-pointer sm:h-10 sm:min-w-[40px] sm:text-sm ${
                     isCurrent
-                      ? "border-blue-950 bg-blue-950 text-white"
-                      : "border-slate-200 bg-white text-blue-950 hover:border-blue-950/30 hover:bg-blue-50/70"
+                      ? "border-neutral-950 bg-neutral-950 text-white"
+                      : "border-slate-200 bg-white text-neutral-950 hover:border-neutral-950/30 hover:bg-amber-50/70"
                   }`}
                 >
                   {pageNumber}
@@ -138,7 +138,7 @@ export default function BlogListClient({
               type="button"
               onClick={() => handlePageChange(safePage + 1)}
               disabled={safePage === totalPages}
-              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-blue-950 transition-colors hover:border-blue-950/30 hover:bg-blue-50/70 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer sm:text-sm"
+              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:border-neutral-950/30 hover:bg-amber-50/70 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer sm:text-sm"
             >
               <span>Next</span>
               <ChevronRight className="h-4 w-4" />

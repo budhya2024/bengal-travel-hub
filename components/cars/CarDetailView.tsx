@@ -80,7 +80,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
                       aria-label={`View ${image.label}`}
                       aria-pressed={isSelected}
                       className={`group relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-slate-100 transition-all cursor-pointer sm:aspect-auto sm:h-full ${isSelected
-                        ? "border-2 border-red-600 opacity-100 shadow-sm"
+                        ? "border-2 border-amber-400 opacity-100 shadow-sm"
                         : "border border-slate-200/90 opacity-75 hover:border-slate-400 hover:opacity-100"
                         }`}
                     >
@@ -117,10 +117,10 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
           <div className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between overflow-hidden rounded-sm border border-slate-200 bg-white shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)]">
               <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6 sm:py-5">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-red-600">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-600">
                   {car.subtitle}
                 </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight text-blue-950 sm:text-3xl">
+                <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
                   {car.name}
                 </h1>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
@@ -153,29 +153,29 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
             {/* Seating Capacity, Fuel Type, Transmission */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:col-span-7">
               <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-2.5 text-center sm:p-3.5">
-                <UsersIcon className="mx-auto h-5 w-5 text-blue-900" />
+                <UsersIcon className="mx-auto h-5 w-5 text-neutral-800" />
                 <p className="mt-1.5 text-[11px] text-slate-500 sm:text-xs">
                   Seating
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-blue-950 sm:text-sm">
+                <p className="mt-0.5 text-xs font-semibold text-neutral-950 sm:text-sm">
                   {car.seatingCapacity}
                 </p>
               </div>
               <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-2.5 text-center sm:p-3.5">
-                <FuelIcon className="mx-auto h-5 w-5 text-blue-900" />
+                <FuelIcon className="mx-auto h-5 w-5 text-neutral-800" />
                 <p className="mt-1.5 text-[11px] text-slate-500 sm:text-xs">
                   Fuel Type
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-blue-950 sm:text-sm">
+                <p className="mt-0.5 text-xs font-semibold text-neutral-950 sm:text-sm">
                   {car.fuelType}
                 </p>
               </div>
               <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-2.5 text-center sm:p-3.5">
-                <TransmissionIcon className="mx-auto h-5 w-5 text-blue-900" />
+                <TransmissionIcon className="mx-auto h-5 w-5 text-neutral-800" />
                 <p className="mt-1.5 text-[11px] text-slate-500 sm:text-xs">
                   Transmission
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-blue-950 sm:text-sm">
+                <p className="mt-0.5 text-xs font-semibold text-neutral-950 sm:text-sm">
                   {car.transmission}
                 </p>
               </div>
@@ -184,7 +184,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
 
           <div className="mt-6 grid grid-cols-1 gap-8 border-t border-slate-200 pt-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <h3 className="text-sm font-semibold text-blue-950">
+              <h3 className="text-sm font-semibold text-neutral-950">
                 About This Car
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -193,7 +193,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
             </div>
 
             <div className="lg:col-span-7">
-              <h3 className="text-sm font-semibold text-blue-950">
+              <h3 className="text-sm font-semibold text-neutral-950">
                 Complete Features
               </h3>
               <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
@@ -202,7 +202,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
                     key={feature}
                     className="flex items-center gap-2 text-sm text-slate-700"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
                       <CheckIcon className="h-3.5 w-3.5" />
                     </span>
                     <span>{feature}</span>
@@ -262,10 +262,10 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
                   key={item.title}
                   className="rounded-sm border border-slate-200/80 bg-[#F8FAFC] p-5"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h3 className="mt-3.5 text-base font-bold tracking-tight text-blue-950">
+                  <h3 className="mt-3.5 text-base font-bold tracking-tight text-neutral-950">
                     {item.title}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
@@ -286,7 +286,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
             </div>
             <Link
               href="/#fleet"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 hover:text-amber-700"
             >
               View all cars
               <ArrowRightIcon className="h-4 w-4" />

@@ -22,12 +22,12 @@ import {
   Plus,
   RotateCcw,
   Settings,
-  ShieldCheck,
   Sun,
   Trash2,
   Users,
   X,
 } from "lucide-react";
+import { CarBrandIcon } from "@/components/shared/Icons";
 import {
   adminLogout,
   changeAdminPassword,
@@ -175,11 +175,11 @@ export default function AdminDashboard() {
   const subSurface = darkMode
     ? "bg-[#0F172A] border-[#24324B]"
     : "bg-slate-50 border-slate-200";
-  const headingText = darkMode ? "text-white" : "text-blue-950";
+  const headingText = darkMode ? "text-white" : "text-neutral-950";
   const mutedText = darkMode ? "text-slate-400" : "text-slate-500";
   const inputCls = darkMode
-    ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-red-500 focus:outline-none"
-    : "w-full rounded-[4px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-950 focus:outline-none";
+    ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
+    : "w-full rounded-[4px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none";
 
   const activeNavLabel =
     NAV_ITEMS.find((item) => item.id === activeTab)?.label ?? "Admin Panel";
@@ -238,8 +238,8 @@ export default function AdminDashboard() {
             }`}
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-red-600 text-white">
-              <ShieldCheck className="h-4 w-4" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
+              <CarBrandIcon className="h-4 w-4" />
             </span>
             <div>
               <p className={`text-sm font-bold leading-tight ${headingText}`}>
@@ -271,10 +271,10 @@ export default function AdminDashboard() {
                   setMobileNavOpen(false);
                 }}
                 className={`flex w-full items-center gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-sm font-medium transition-colors cursor-pointer ${active
-                  ? "bg-red-600 text-white"
+                  ? "bg-amber-400 text-neutral-950"
                   : darkMode
                     ? "text-slate-300 hover:bg-[#1B2742] hover:text-white"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-blue-950"
+                    : "text-slate-700 hover:bg-slate-100 hover:text-neutral-950"
                   }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -284,7 +284,7 @@ export default function AdminDashboard() {
                     <span
                       className={`rounded-[4px] px-1.5 py-0.5 text-[10px] font-bold ${active
                         ? "bg-white/20 text-white"
-                        : "bg-red-600 text-white"
+                        : "bg-amber-400 text-neutral-950"
                         }`}
                     >
                       {data.enquiries.length + data.contactMessages.length}
@@ -293,6 +293,20 @@ export default function AdminDashboard() {
               </button>
             );
           })}
+          <Link
+            href="/admin/notifications"
+            onClick={() => setMobileNavOpen(false)}
+            className={`flex w-full items-center justify-between gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+              darkMode
+                ? "text-slate-300 hover:bg-[#1B2742] hover:text-white"
+                : "text-slate-700 hover:bg-slate-100 hover:text-neutral-950"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Bell className="h-4 w-4 shrink-0" />
+              <span>Notifications</span>
+            </span>
+          </Link>
         </nav>
 
         <div
@@ -303,7 +317,7 @@ export default function AdminDashboard() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-amber-400 px-3 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:bg-amber-300 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Logout</span>
@@ -323,7 +337,7 @@ export default function AdminDashboard() {
               onClick={() => setMobileNavOpen(true)}
               className={`rounded-[4px] border p-2 lg:hidden ${darkMode
                 ? "border-[#24324B] text-slate-200"
-                : "border-slate-200 text-blue-950"
+                : "border-slate-200 text-neutral-950"
                 }`}
               aria-label="Open menu"
             >
@@ -344,7 +358,7 @@ export default function AdminDashboard() {
               <span
                 role="status"
                 className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold text-white ${
-                  adminSync.error ? "bg-red-600" : "bg-green-600"
+                  adminSync.error ? "bg-amber-400" : "bg-green-600"
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -358,12 +372,12 @@ export default function AdminDashboard() {
               title="Notifications"
               className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${darkMode
                 ? "border-[#24324B] bg-[#0F172A] text-slate-200 hover:bg-[#1B2742]"
-                : "border-slate-200 bg-slate-50 text-blue-950 hover:bg-slate-100"
+                : "border-slate-200 bg-slate-50 text-neutral-950 hover:bg-slate-100"
                 }`}
             >
               <Bell className="h-4 w-4" />
               {data.enquiries.length + data.contactMessages.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-neutral-950">
                   {data.enquiries.length + data.contactMessages.length}
                 </span>
               )}
@@ -375,7 +389,7 @@ export default function AdminDashboard() {
               aria-label="Toggle dark or light mode"
               className={` items-center gap-1.5 rounded-full border h-9 w-9 flex justify-center text-xs font-semibold transition-colors cursor-pointer ${darkMode
                 ? "border-[#24324B] bg-[#0F172A] text-amber-300 hover:bg-[#1B2742]"
-                : "border-slate-200 bg-slate-50 text-blue-950 hover:bg-slate-100"
+                : "border-slate-200 bg-slate-50 text-neutral-950 hover:bg-slate-100"
                 }`}
             >
               {darkMode ? (
@@ -480,7 +494,7 @@ export default function AdminDashboard() {
                           className={`rounded-[4px] border px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer ${
                             darkMode
                               ? "border-[#24324B] bg-[#0F172A] text-slate-200"
-                              : "border-slate-200 bg-white text-blue-950"
+                              : "border-slate-200 bg-white text-neutral-950"
                           }`}
                         >
                           <option value="day">Daily (Last 7 Days)</option>
@@ -507,7 +521,7 @@ export default function AdminDashboard() {
                               onClick={() => setChartStyle(st.id)}
                               className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                                 chartStyle === st.id
-                                  ? "bg-red-600 text-white"
+                                  ? "bg-amber-400 text-neutral-950"
                                   : mutedText
                               }`}
                             >
@@ -552,7 +566,7 @@ export default function AdminDashboard() {
                     {/* Legend */}
                     <div className="mt-4 flex items-center gap-4 text-xs">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-[4px] bg-red-600" />
+                        <span className="h-2.5 w-2.5 rounded-[4px] bg-amber-400" />
                         <span className={mutedText}>Booking Leads</span>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
@@ -686,7 +700,7 @@ export default function AdminDashboard() {
                                 <div
                                   title={`Bookings: ${bar.bookings}`}
                                   style={{ height: `${bookingPct}%` }}
-                                  className="w-3 rounded-t-[4px] bg-red-600 transition-all"
+                                  className="w-3 rounded-t-[4px] bg-amber-400 transition-all"
                                 />
                                 <div
                                   title={`Contacts: ${bar.contacts}`}
@@ -732,7 +746,7 @@ export default function AdminDashboard() {
                             <span className={headingText}>
                               {item.fullName} · {item.phone}
                             </span>
-                            <span className="rounded-[4px] bg-red-600 px-2 py-0.5 text-[10px] text-white">
+                            <span className="rounded-[4px] bg-amber-400 px-2 py-0.5 text-[10px] text-neutral-950">
                               {item.source}
                             </span>
                           </div>
@@ -766,7 +780,7 @@ export default function AdminDashboard() {
                             {msg.fullName} · {msg.phone}
                           </p>
                           {msg.subject && (
-                            <p className="mt-0.5 font-medium text-red-500">
+                            <p className="mt-0.5 font-medium text-amber-600">
                               {msg.subject}
                             </p>
                           )}
@@ -852,10 +866,10 @@ export default function AdminDashboard() {
                         type="button"
                         onClick={() => setLeadFilter(tab.id)}
                         className={`rounded-[4px] border px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${leadFilter === tab.id
-                          ? "border-red-600 bg-red-600 text-white"
+                          ? "border-amber-400 bg-amber-400 text-neutral-950"
                           : darkMode
                             ? "border-[#24324B] bg-[#131C31] text-slate-300 hover:bg-[#1B2742]"
-                            : "border-slate-200 bg-white text-blue-950 hover:bg-slate-50"
+                            : "border-slate-200 bg-white text-neutral-950 hover:bg-slate-50"
                           }`}
                       >
                         {tab.label}
@@ -879,8 +893,8 @@ export default function AdminDashboard() {
                         })
                       }
                       className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-semibold cursor-pointer ${darkMode
-                        ? "border-[#24324B] bg-[#131C31] text-red-400 hover:bg-[#1B2742]"
-                        : "border-slate-200 bg-white text-red-600 hover:bg-red-50"
+                        ? "border-[#24324B] bg-[#131C31] text-yellow-400 hover:bg-[#1B2742]"
+                        : "border-slate-200 bg-white text-amber-600 hover:bg-red-50"
                         }`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -931,7 +945,7 @@ export default function AdminDashboard() {
                               <td className={`px-4 py-3 font-mono ${mutedText}`}>
                                 {rowIndex + 1}
                               </td>
-                              <td className="px-4 py-3 font-mono font-semibold text-red-500">
+                              <td className="px-4 py-3 font-mono font-semibold text-amber-600">
                                 {lead.id}
                               </td>
                               <td
@@ -942,10 +956,8 @@ export default function AdminDashboard() {
                               <td className={`px-4 py-3 ${mutedText}`}>
                                 {lead.phone}
                               </td>
-                              <td className="px-4 py-3">
-                                <span className="rounded-[4px] bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                  {lead.source}
-                                </span>
+                              <td className={`px-4 py-3 font-medium ${headingText}`}>
+                                {lead.source}
                               </td>
                               <td
                                 className={`max-w-[280px] truncate px-4 py-3 ${mutedText}`}
@@ -954,55 +966,40 @@ export default function AdminDashboard() {
                                 {lead.details}
                               </td>
                               <td className="px-4 py-3">
-                                {renderStatusToggle(
-                                  lead.checked,
-                                  lead.statusLabel,
-                                  () => {
-                                    if (lead.kind === "booking") {
+                                {lead.kind === "booking" ? (
+                                  <select
+                                    value={data.enquiries[lead.idx]?.status || "Pending"}
+                                    onChange={(e) => {
                                       const next = [...data.enquiries];
                                       const item = next[lead.idx];
                                       next[lead.idx] = {
                                         ...item,
-                                        status:
-                                          item.status === "Confirmed"
-                                            ? "New"
-                                            : "Confirmed",
+                                        status: e.target.value as
+                                          | "New"
+                                          | "Pending"
+                                          | "Confirmed"
+                                          | "Cancelled",
                                       };
                                       saveAndNotify(
                                         { ...data, enquiries: next },
-                                        "Updated lead status"
+                                        "Updated booking status"
                                       );
-                                    } else if (lead.kind === "contact") {
-                                      const next = [...data.contactMessages];
-                                      const msg = next[lead.idx];
-                                      next[lead.idx] = {
-                                        ...msg,
-                                        status:
-                                          msg.status === "Replied"
-                                            ? "New"
-                                            : "Replied",
-                                      };
-                                      saveAndNotify(
-                                        { ...data, contactMessages: next },
-                                        "Updated message status"
-                                      );
-                                    } else {
-                                      const next = [...data.subscribers];
-                                      const sub = next[lead.idx];
-                                      next[lead.idx] = {
-                                        ...sub,
-                                        status:
-                                          (sub.status ?? "Subscribed") ===
-                                          "Subscribed"
-                                            ? "Unsubscribed"
-                                            : "Subscribed",
-                                      };
-                                      saveAndNotify(
-                                        { ...data, subscribers: next },
-                                        "Updated subscriber status"
-                                      );
-                                    }
-                                  }
+                                    }}
+                                    className={`rounded-[4px] border px-2 py-1 text-xs font-semibold outline-none ${
+                                      darkMode
+                                        ? "border-[#24324B] bg-[#0F172A] text-slate-200"
+                                        : "border-slate-200 bg-white text-neutral-950"
+                                    }`}
+                                  >
+                                    <option value="New">New</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Confirmed">Confirmed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                  </select>
+                                ) : (
+                                  <span className={`text-xs font-medium ${mutedText}`}>
+                                    {lead.statusLabel}
+                                  </span>
                                 )}
                               </td>
                               <td className="px-4 py-3 text-right">
@@ -1049,7 +1046,7 @@ export default function AdminDashboard() {
                                       },
                                     })
                                   }
-                                  className="rounded-[4px] p-1.5 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                                  className="rounded-[4px] p-1.5 text-amber-600 hover:bg-red-500/10 cursor-pointer"
                                   aria-label={`Delete ${lead.fullName}`}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -1075,7 +1072,7 @@ export default function AdminDashboard() {
                 </p>
                 <Link
                   href="/admin/cars/new"
-                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add New Car</span>
@@ -1172,7 +1169,7 @@ export default function AdminDashboard() {
                                   href={`/admin/cars/${car.slug}`}
                                   className={`rounded-[4px] p-1.5 ${darkMode
                                     ? "text-slate-300 hover:bg-[#1B2742]"
-                                    : "text-blue-950 hover:bg-slate-100"
+                                    : "text-neutral-950 hover:bg-slate-100"
                                     }`}
                                   aria-label={`Edit ${car.name}`}
                                 >
@@ -1196,7 +1193,7 @@ export default function AdminDashboard() {
                                         ),
                                     })
                                   }
-                                  className="rounded-[4px] p-1.5 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                                  className="rounded-[4px] p-1.5 text-amber-600 hover:bg-red-500/10 cursor-pointer"
                                   aria-label={`Remove ${car.name}`}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -1231,10 +1228,10 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={() => setHomeTab(tab.id)}
                     className={`rounded-[4px] border px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${homeTab === tab.id
-                      ? "border-red-600 bg-red-600 text-white"
+                      ? "border-amber-400 bg-amber-400 text-neutral-950"
                       : darkMode
                         ? "border-[#24324B] bg-[#131C31] text-slate-300 hover:bg-[#1B2742]"
-                        : "border-slate-200 bg-white text-blue-950 hover:bg-slate-50"
+                        : "border-slate-200 bg-white text-neutral-950 hover:bg-slate-50"
                       }`}
                   >
                     {tab.label}
@@ -1269,7 +1266,7 @@ export default function AdminDashboard() {
                       "Added service"
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Service</span>
@@ -1298,7 +1295,7 @@ export default function AdminDashboard() {
                             "Removed service"
                           )
                         }
-                        className="rounded-[4px] p-1 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                        className="rounded-[4px] p-1 text-amber-600 hover:bg-red-500/10 cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1339,7 +1336,7 @@ export default function AdminDashboard() {
                   key={step.step}
                   className={`space-y-3 rounded-[4px] border p-4 ${surface}`}
                 >
-                  <p className="text-xs font-bold uppercase tracking-wider text-red-500">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
                     {step.step}
                   </p>
                   <input
@@ -1386,7 +1383,7 @@ export default function AdminDashboard() {
                     );
                     setNewRoute("");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Place</span>
@@ -1426,7 +1423,7 @@ export default function AdminDashboard() {
                             ),
                         })
                       }
-                      className="text-red-500 hover:text-red-600 cursor-pointer"
+                      className="text-amber-600 hover:text-amber-600 cursor-pointer"
                       aria-label={`Remove ${place}`}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -1495,7 +1492,7 @@ export default function AdminDashboard() {
                       "Added FAQ"
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add FAQ</span>
@@ -1521,7 +1518,7 @@ export default function AdminDashboard() {
                           "Removed FAQ"
                         )
                       }
-                      className="rounded-[4px] p-1 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                      className="rounded-[4px] p-1 text-amber-600 hover:bg-red-500/10 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -1583,7 +1580,7 @@ export default function AdminDashboard() {
 
                 <Link
                   href="/admin/blog/new"
-                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Blog Post</span>
@@ -1749,7 +1746,7 @@ export default function AdminDashboard() {
                     </button>
                     <button
                       type="submit"
-                      className="rounded-[4px] bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                      className="rounded-[4px] bg-amber-400 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
                     >
                       {editingPostIndex !== null ? "Save Changes" : "Publish Post"}
                     </button>
@@ -1855,7 +1852,7 @@ export default function AdminDashboard() {
                                   href={`/admin/blog/${post.slug}`}
                                   className={`rounded-[4px] p-1.5 ${darkMode
                                     ? "text-slate-300 hover:bg-[#1B2742]"
-                                    : "text-blue-950 hover:bg-slate-100"
+                                    : "text-neutral-950 hover:bg-slate-100"
                                     }`}
                                   aria-label={`Edit ${post.title}`}
                                 >
@@ -1879,7 +1876,7 @@ export default function AdminDashboard() {
                                         ),
                                     })
                                   }
-                                  className="rounded-[4px] p-1.5 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                                  className="rounded-[4px] p-1.5 text-amber-600 hover:bg-red-500/10 cursor-pointer"
                                   aria-label={`Delete ${post.title}`}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -2097,10 +2094,10 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={() => setPolicyTab(tab.id)}
                     className={`rounded-[4px] border px-4 py-2 text-xs font-semibold cursor-pointer ${policyTab === tab.id
-                      ? "border-red-600 bg-red-600 text-white"
+                      ? "border-amber-400 bg-amber-400 text-neutral-950"
                       : darkMode
                         ? "border-[#24324B] bg-[#131C31] text-slate-300"
-                        : "border-slate-200 bg-white text-blue-950"
+                        : "border-slate-200 bg-white text-neutral-950"
                       }`}
                   >
                     {tab.label}
@@ -2164,7 +2161,7 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="rounded-[4px] bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                    className="rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
                   >
                     {darkMode ? "Switch to Light" : "Switch to Dark"}
                   </button>
@@ -2186,7 +2183,7 @@ export default function AdminDashboard() {
                     onClick={handleReset}
                     className={`rounded-[4px] border px-3.5 py-2 text-xs font-semibold cursor-pointer ${darkMode
                       ? "border-[#24324B] bg-[#0F172A] text-slate-200"
-                      : "border-slate-200 bg-slate-50 text-blue-950"
+                      : "border-slate-200 bg-slate-50 text-neutral-950"
                       }`}
                   >
                     Reset Defaults
@@ -2250,13 +2247,13 @@ export default function AdminDashboard() {
                   className={inputCls}
                 />
                 {passwordMsg && (
-                  <p className="rounded-[4px] bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                  <p className="rounded-[4px] bg-red-50 px-3 py-2 text-xs font-medium text-amber-600">
                     {passwordMsg}
                   </p>
                 )}
                 <button
                   type="submit"
-                  className="rounded-[4px] bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                  className="rounded-[4px] bg-amber-400 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
                 >
                   Update Password
                 </button>
@@ -2304,7 +2301,7 @@ export default function AdminDashboard() {
                   confirmDialog.onConfirm();
                   setConfirmDialog(null);
                 }}
-                className="rounded-[4px] bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                className="rounded-[4px] bg-amber-400 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
               >
                 Delete
               </button>

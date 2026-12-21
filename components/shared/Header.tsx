@@ -8,6 +8,7 @@ import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
 import { useSiteData } from "@/lib/adminStore";
 import { toTelHref } from "@/lib/validation";
 import { CarBrandIcon, CloseIcon, MenuIcon } from "@/components/shared/Icons";
+import Image from "next/image";
 
 interface HeaderProps {
   onOpenEnquiry?: () => void;
@@ -26,6 +27,16 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
   const phone = siteData.contact.phone;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [localEnquiryOpen, setLocalEnquiryOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -63,21 +74,31 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#0a1d3e] via-blue-950 to-[#0a1d3e] text-white shadow-[0_6px_24px_-8px_rgba(2,6,23,0.45)]">
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-black via-neutral-950 to-black text-white shadow-[0_6px_24px_-8px_rgba(2,6,23,0.45)]">
         <div className="container flex h-16 items-stretch justify-between sm:h-[70px]">
           {/* Brand Logo */}
           <Link
             href="/"
             className="group flex items-center gap-3.5 py-2 focus:outline-none"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white shadow-sm ring-1 ring-white/15 transition-transform duration-200 group-hover:scale-[1.03]">
-              <CarBrandIcon className="h-5 w-5 text-white" />
-            </span>
+
+            <Image
+              src="/assets/images/logo.png"
+              height={100}
+              width={100}
+              alt="bengal travel hub"
+              priority
+              className={`shrink-0 object-contain transition-all duration-300 ${
+                isScrolled
+                  ? "h-11 w-11 translate-y-0 sm:h-12 sm:w-12"
+                  : "h-20 w-20 translate-y-3 drop-shadow-lg sm:h-24 sm:w-24 sm:translate-y-4"
+              }`}
+            />
             <div className="flex flex-col">
               <span className="text-base font-bold tracking-tight text-white sm:text-[17px]">
                 Bengal Traveller Hub
               </span>
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-blue-200/80">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-300/80">
                 Curated Car Rentals
               </span>
             </div>
@@ -96,8 +117,8 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
                     key={item.href}
                     href={item.href}
                     className={`relative inline-flex items-center px-4 text-sm font-medium tracking-wide transition-colors ${active
-                      ? "bg-blue-900/90 font-semibold text-white"
-                      : "text-blue-100/90 hover:bg-blue-900/60 hover:text-white"
+                      ? "bg-neutral-900/90 font-semibold text-white"
+                      : "text-zinc-200/90 hover:bg-neutral-900/60 hover:text-white"
                       }`}
                   >
                     {item.label}
@@ -109,9 +130,9 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
             <div className="ml-4 flex items-stretch">
               <a
                 href={toTelHref(phone)}
-                className="hidden items-center gap-2 border-l border-blue-800/80 px-4 text-xs font-semibold tracking-wide text-blue-100 transition-colors hover:text-white xl:inline-flex"
+                className="hidden items-center gap-2 border-l border-neutral-800/80 px-4 text-xs font-semibold tracking-wide text-zinc-200 transition-colors hover:text-white xl:inline-flex"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-red-600">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-amber-600">
                   <Phone className="h-3.5 w-3.5" />
                 </span>
                 <span>{phone}</span>
@@ -120,7 +141,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
               <button
                 type="button"
                 onClick={handleOpenEnquiry}
-                className="inline-flex h-full items-center justify-center gap-2 bg-red-600 px-6 text-sm font-semibold tracking-wide text-white transition-colors hover:bg-red-700 cursor-pointer"
+                className="inline-flex h-full items-center justify-center gap-2 bg-amber-400 px-6 text-sm font-semibold tracking-wide text-neutral-950 transition-colors hover:bg-amber-300 cursor-pointer"
               >
                 <CalendarCheck className="h-4 w-4" />
                 <span>Booking Enquiry</span>
@@ -135,7 +156,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex items-center justify-center rounded-full border border-blue-800 bg-blue-900/80 p-2 text-white transition-colors hover:bg-blue-800 cursor-pointer"
+              className="inline-flex items-center justify-center rounded-full border border-neutral-800 bg-neutral-900/80 p-2 text-white transition-colors hover:bg-blue-800 cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <CloseIcon className="h-5 w-5" />
@@ -165,24 +186,24 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
           role="dialog"
           aria-modal={mobileMenuOpen}
           aria-label="Mobile navigation"
-          className={`relative flex h-full w-[290px] max-w-[85vw] flex-col border-r border-blue-900 bg-blue-950 text-white shadow-2xl transition-transform duration-300 ease-out ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          className={`relative flex h-full w-[290px] max-w-[85vw] flex-col border-r border-neutral-800 bg-neutral-950 text-white shadow-2xl transition-transform duration-300 ease-out ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
             }`}
         >
           {/* Drawer Header */}
-          <div className="flex items-center justify-between border-b border-blue-900 px-4 py-4">
+          <div className="flex items-center justify-between border-b border-neutral-800 px-4 py-4">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center gap-2.5 focus:outline-none"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
                 <CarBrandIcon className="h-4 w-4 text-white" />
               </span>
               <div className="flex flex-col">
                 <span className="text-sm font-bold tracking-tight text-white">
                   Bengal Traveller Hub
                 </span>
-                <span className="text-[10px] font-medium uppercase tracking-widest text-blue-200/80">
+                <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-300/80">
                   Curated Car Rentals
                 </span>
               </div>
@@ -191,7 +212,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close navigation drawer"
-              className="rounded-sm p-1.5 text-blue-200 transition-colors hover:bg-blue-900 hover:text-white cursor-pointer"
+              className="rounded-sm p-1.5 text-zinc-300 transition-colors hover:bg-neutral-900 hover:text-white cursor-pointer"
             >
               <CloseIcon className="h-5 w-5" />
             </button>
@@ -207,8 +228,8 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`rounded-sm px-3.5 py-3 text-sm font-medium transition-colors ${active
-                    ? "bg-blue-900 font-semibold text-white"
-                    : "text-blue-100 hover:bg-blue-900/70 hover:text-white"
+                    ? "bg-neutral-900 font-semibold text-white"
+                    : "text-zinc-200 hover:bg-neutral-900/70 hover:text-white"
                     }`}
                 >
                   {item.label}
@@ -218,18 +239,18 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
           </nav>
 
           {/* Drawer Footer CTA */}
-          <div className="border-t border-blue-900 bg-white p-4">
+          <div className="border-t border-neutral-800 bg-white p-4">
             <a
               href={toTelHref(phone)}
-              className="mb-3 flex items-center gap-2 px-1 text-xs font-semibold text-blue-200 hover:text-white"
+              className="mb-3 flex items-center gap-2 px-1 text-xs font-semibold text-black"
             >
-              <Phone className="h-3.5 w-3.5 text-red-700" />
+              <Phone className="h-3.5 w-3.5 text-black" />
               <span>{phone}</span>
             </a>
             <button
               type="button"
               onClick={handleOpenEnquiry}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-red-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-amber-400 px-4 py-3 text-sm font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-amber-300 cursor-pointer"
             >
               <CalendarCheck className="h-4 w-4" />
               <span>Booking Enquiry</span>

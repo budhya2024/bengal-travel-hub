@@ -34,8 +34,8 @@ export default function FooterSubscribeForm() {
 
   if (subscribed) {
     return (
-      <div className="flex flex-wrap items-center gap-2.5 rounded-sm border border-blue-800 bg-blue-900/70 px-4 py-2.5 text-sm text-white">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-sm border border-neutral-800 bg-neutral-900/70 px-4 py-2.5 text-sm text-white">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
           <Check className="h-3.5 w-3.5" />
         </span>
         <span className="min-w-0 break-words">
@@ -48,7 +48,7 @@ export default function FooterSubscribeForm() {
             setEmail("");
             setSubscribed(false);
           }}
-          className="ml-auto text-xs font-semibold text-red-300 hover:text-red-200 cursor-pointer"
+          className="ml-auto text-xs font-semibold text-yellow-300 hover:text-yellow-200 cursor-pointer"
         >
           Change
         </button>
@@ -77,7 +77,7 @@ export default function FooterSubscribeForm() {
               isEmailOk ? "pr-10 sm:pr-44" : "pr-4 sm:pr-36"
             } ${getValidationBorderClass(
               isEmailOk,
-              "border-blue-800 focus:border-red-500"
+              "border-neutral-800 focus:border-amber-500"
             )}`}
           />
           {isEmailOk && (
@@ -93,14 +93,14 @@ export default function FooterSubscribeForm() {
           type="submit"
           disabled={submitting}
           aria-busy={submitting}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70 sm:w-36 sm:absolute sm:right-0 sm:bottom-0 sm:top-0"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-amber-400 px-5 py-3 text-sm font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-amber-300 cursor-pointer disabled:cursor-wait disabled:opacity-70 sm:w-36 sm:absolute sm:right-0 sm:bottom-0 sm:top-0"
         >
           <span>Subscribe</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>
       {error && (
-        <p className="mt-1.5 text-xs font-medium text-red-300">{error}</p>
+        <p className="mt-1.5 text-xs font-medium text-yellow-300">{error}</p>
       )}
     </div>
   );

@@ -65,18 +65,18 @@ body {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #0b1e3d;
+  --primary: #0a0a0a;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0b1e3d;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #fef2f2;
-  --accent-foreground: #b91c1c;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #fef9c3;
+  --accent-foreground: #854d0e;
   --destructive: #dc2626;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #0b1e3d;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #0a0a0a;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -143,15 +143,15 @@ body {
 
 @layer components {
   .section-tagline {
-    @apply text-xs font-semibold uppercase tracking-widest text-red-600;
+    @apply text-xs font-semibold uppercase tracking-widest text-amber-600;
   }
 
   .section-tagline-light {
-    @apply text-xs font-semibold uppercase tracking-widest text-red-400;
+    @apply text-xs font-semibold uppercase tracking-widest text-yellow-400;
   }
 
   .section-heading {
-    @apply mt-1.5 text-2xl font-bold tracking-tight text-blue-950 sm:text-3xl;
+    @apply mt-1.5 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl;
   }
 
   .section-heading-light {
@@ -159,7 +159,7 @@ body {
   }
 
   .page-heading {
-    @apply mt-2 text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl;
+    @apply mt-2 text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl;
   }
 
   .page-heading-light {
@@ -167,11 +167,11 @@ body {
   }
 
   .section-description {
-    @apply mt-2 text-sm leading-relaxed text-slate-600 sm:text-base;
+    @apply mt-2 text-sm leading-relaxed text-zinc-600 sm:text-base;
   }
 
   .section-description-light {
-    @apply mt-2 text-sm leading-relaxed text-blue-100/90 sm:text-base;
+    @apply mt-2 text-sm leading-relaxed text-zinc-300 sm:text-base;
   }
 }
 

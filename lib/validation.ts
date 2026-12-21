@@ -39,6 +39,15 @@ export function openDatePicker(input: HTMLInputElement | null): void {
   }
 }
 
+/** Return today's local date as YYYY-MM-DD for <input type="date" min={...}>. */
+export function getTodayDateString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 /** "+91 98300 45678" → "+919830045678" for tel: links. */
 export function toTelHref(phone: string): string {
   const trimmed = phone.trim();

@@ -96,11 +96,11 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
   const surface = darkMode
     ? "bg-[#131C31] border-[#24324B]"
     : "bg-white border-slate-200";
-  const headingText = darkMode ? "text-white" : "text-blue-950";
+  const headingText = darkMode ? "text-white" : "text-neutral-950";
   const mutedText = darkMode ? "text-slate-400" : "text-slate-500";
   const inputCls = darkMode
-    ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-red-500 focus:outline-none"
-    : "w-full rounded-[4px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-950 focus:outline-none";
+    ? "w-full rounded-[4px] border border-[#24324B] bg-[#0B1221] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
+    : "w-full rounded-[4px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none";
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,7 +201,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs font-semibold ${
                 darkMode
                   ? "border-[#24324B] bg-[#0F172A] text-slate-200 hover:bg-[#1B2742]"
-                  : "border-slate-200 bg-slate-50 text-blue-950 hover:bg-slate-100"
+                  : "border-slate-200 bg-slate-50 text-neutral-950 hover:bg-slate-100"
               }`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               role="alert"
               title="Dismiss"
               onClick={() => setErrorToast(null)}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-[4px] bg-red-600 px-3 py-1.5 text-left text-xs font-semibold text-white"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-[4px] bg-amber-400 px-3 py-1.5 text-left text-xs font-semibold text-neutral-950"
             >
               {errorToast}
               <X className="h-3.5 w-3.5 shrink-0" />
@@ -384,7 +384,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                     { title: "", description: "" },
                   ])
                 }
-                className="inline-flex items-center gap-1 rounded-[4px] bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-[4px] bg-amber-400 px-3 py-1.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Reason</span>
@@ -411,7 +411,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                           prev.filter((_, i) => i !== idx)
                         )
                       }
-                      className="rounded-[4px] p-1 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                      className="rounded-[4px] p-1 text-amber-600 hover:bg-red-500/10 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -477,7 +477,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                         setCarImages((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label={`Remove image ${idx + 1}`}
-                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-[4px] bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-[4px] bg-amber-400 text-neutral-950 hover:bg-amber-300 cursor-pointer"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -509,10 +509,10 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                 className={`flex cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-dashed px-3 py-2.5 text-xs font-semibold transition-colors ${
                   darkMode
                     ? "border-[#24324B] bg-[#0B1221] text-slate-200 hover:bg-[#1B2742]"
-                    : "border-slate-300 bg-slate-50 text-blue-950 hover:bg-slate-100"
+                    : "border-slate-300 bg-slate-50 text-neutral-950 hover:bg-slate-100"
                 }`}
               >
-                <Upload className="h-4 w-4 text-red-500" />
+                <Upload className="h-4 w-4 text-amber-600" />
                 <span>
                   {uploading > 0
                     ? `Uploading ${uploading} image${uploading > 1 ? "s" : ""}...`
@@ -554,7 +554,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               type="submit"
               disabled={saving || uploading > 0}
               aria-busy={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-amber-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer disabled:cursor-wait disabled:opacity-70"
             >
               <Save className="h-4 w-4" />
               <span>

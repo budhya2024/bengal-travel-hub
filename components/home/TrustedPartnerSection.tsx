@@ -43,7 +43,7 @@ export default function TrustedPartnerSection({
             {/* Bottom Gradient Overlay */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-blue-950/95 via-blue-950/65 to-transparent"
+              className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/95 via-neutral-950/65 to-transparent"
             />
 
             {/* Overlay Text & Phone Pill */}
@@ -54,7 +54,7 @@ export default function TrustedPartnerSection({
               </p>
               <a
                 href="tel:+919830045678"
-                className="shrink-0 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-blue-950 shadow-md transition-colors hover:bg-red-50 hover:text-red-700"
+                className="shrink-0 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-neutral-950 shadow-md transition-colors hover:bg-amber-50 hover:text-amber-700"
               >
                 +91 98300 45678
               </a>
@@ -66,10 +66,10 @@ export default function TrustedPartnerSection({
         <div className="lg:col-span-6">
           <h2
             id="trusted-partner-heading"
-            className="text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl sm:leading-[1.15]"
+            className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl sm:leading-[1.15]"
           >
             Your trusted partner in
-            <span className="block italic text-red-600">
+            <span className="block italic text-amber-600">
               reliable car rental
             </span>
           </h2>
@@ -83,11 +83,11 @@ export default function TrustedPartnerSection({
           <div className="mt-7 space-y-6">
             {HIGHLIGHTS.map((item) => (
               <div key={item.title} className="flex items-start gap-4">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-600 text-white shadow-xs">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-neutral-950 shadow-xs">
                   <Check className="h-4 w-4 stroke-[2.5]" />
                 </span>
                 <div>
-                  <h3 className="text-base font-semibold tracking-tight text-blue-950">
+                  <h3 className="text-base font-semibold tracking-tight text-neutral-950">
                     {item.title}
                   </h3>
                   <p className="mt-1 max-w-lg text-sm leading-relaxed text-slate-600">
@@ -102,7 +102,7 @@ export default function TrustedPartnerSection({
             <button
               type="button"
               onClick={onBookNow}
-              className="inline-flex items-center gap-2.5 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-lg bg-amber-400 px-6 py-3 text-sm font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-amber-300 cursor-pointer"
             >
               <span>Book Now</span>
               <ArrowRight className="h-4 w-4" />

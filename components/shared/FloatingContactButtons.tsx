@@ -56,14 +56,14 @@ export default function FloatingContactButtons() {
         href={toTelHref(phone)}
         aria-label={`Call ${phone}`}
         title={`Call ${phone}`}
-        className="group relative flex items-center justify-center rounded-full bg-red-600/12 p-2 transition-transform duration-200 hover:scale-105 focus:outline-none sm:p-2.5"
+        className="group relative flex items-center justify-center rounded-full bg-amber-400/12 p-2 transition-transform duration-200 hover:scale-105 focus:outline-none sm:p-2.5"
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full bg-red-600/15 motion-safe:animate-ping"
+          className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/15 motion-safe:animate-ping"
         />
         <span className="relative flex items-center justify-center rounded-full bg-white p-1.5 shadow-[0_8px_22px_-4px_rgba(220,38,38,0.35)]">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white transition-colors group-hover:bg-red-700 sm:h-12 sm:w-12">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-neutral-950 transition-colors group-hover:bg-amber-300 sm:h-12 sm:w-12">
             <PhoneCall className="h-5 w-5 sm:h-5.5 sm:w-5.5" strokeWidth={2.2} />
           </span>
         </span>

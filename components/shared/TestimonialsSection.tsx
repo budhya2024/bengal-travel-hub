@@ -1,3 +1,4 @@
+import { PenLine } from "lucide-react";
 import { StarIcon } from "@/components/shared/Icons";
 
 interface GoogleReview {
@@ -139,11 +140,11 @@ export default function TestimonialsSection() {
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-950 text-xs font-semibold text-white">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-xs font-semibold text-white">
                         {review.initials}
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-blue-950">
+                        <p className="text-sm font-semibold text-neutral-950">
                           {review.name}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -165,15 +166,29 @@ export default function TestimonialsSection() {
                   </p>
                 </div>
 
-                <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-medium text-blue-950">
+                <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-medium text-neutral-950">
                   {review.carName}{" "}
                   <span className="text-slate-400">·</span>{" "}
-                  <span className="text-red-600">{review.route}</span>
+                  <span className="text-amber-600">{review.route}</span>
                 </p>
               </article>
             ))}
           </div>
         </div>
+
+        {/* Write a Review Button */}
+        <div className="mt-7 flex justify-center">
+          <a
+            href="https://maps.app.goo.gl/ThVQuh7cLAyBLHz86?g_st=awb"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-sm bg-amber-400 px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-amber-300"
+          >
+            <PenLine className="h-4 w-4" />
+            <span>Write a Review</span>
+          </a>
+        </div>
+
       </div>
     </section>
   );

@@ -90,7 +90,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
     <aside className="space-y-6 lg:sticky lg:top-28">
       {/* Share Widget */}
       <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]">
-        <h2 className="text-base font-bold tracking-tight text-blue-950">
+        <h2 className="text-base font-bold tracking-tight text-neutral-950">
           Share This Guide
         </h2>
 
@@ -101,7 +101,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
             rel="noopener noreferrer"
             aria-label="Share on WhatsApp"
             title="Share on WhatsApp"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white transition-colors hover:bg-red-600"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white transition-colors hover:bg-amber-400 hover:text-neutral-950"
           >
             <svg
               viewBox="0 0 24 24"
@@ -123,7 +123,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
             rel="noopener noreferrer"
             aria-label="Share on Facebook"
             title="Share on Facebook"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white transition-colors hover:bg-red-600"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white transition-colors hover:bg-amber-400 hover:text-neutral-950"
           >
             <svg
               viewBox="0 0 24 24"
@@ -145,7 +145,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
             rel="noopener noreferrer"
             aria-label="Share on X"
             title="Share on X"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white transition-colors hover:bg-red-600"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white transition-colors hover:bg-amber-400 hover:text-neutral-950"
           >
             <svg
               viewBox="0 0 24 24"
@@ -168,7 +168,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
             rel="noopener noreferrer"
             aria-label="Share on LinkedIn"
             title="Share on LinkedIn"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white transition-colors hover:bg-red-600"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-950 text-white transition-colors hover:bg-amber-400 hover:text-neutral-950"
           >
             <svg
               viewBox="0 0 24 24"
@@ -191,7 +191,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
             onClick={handleCopyLink}
             aria-label="Copy article link"
             title="Copy article link"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-blue-950 transition-colors hover:border-blue-950 hover:bg-blue-950 hover:text-white cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-neutral-950 transition-colors hover:border-neutral-950 hover:bg-neutral-950 hover:text-white cursor-pointer"
           >
             {copied ? (
               <Check className="h-4 w-4 text-green-600" />
@@ -210,7 +210,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
 
       {/* Latest Posts Widget */}
       <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]">
-        <h2 className="text-base font-bold tracking-tight text-blue-950">
+        <h2 className="text-base font-bold tracking-tight text-neutral-950">
           Latest Posts
         </h2>
 
@@ -231,10 +231,10 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-red-600">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600">
                   {post.category}
                 </p>
-                <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-blue-950 transition-colors group-hover:text-red-600">
+                <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-neutral-950 transition-colors group-hover:text-amber-600">
                   {post.title}
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">{post.publishedAt}</p>
@@ -246,7 +246,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
 
       {/* Categories Widget */}
       <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]">
-        <h2 className="text-base font-bold tracking-tight text-blue-950">
+        <h2 className="text-base font-bold tracking-tight text-neutral-950">
           Categories
         </h2>
 
@@ -258,15 +258,15 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                 <Link
                   href={`/blog/${info.firstSlug}`}
                   className={`flex items-center justify-between py-2.5 text-sm font-medium transition-colors ${isCurrent
-                    ? "font-semibold text-red-600"
-                    : "text-slate-700 hover:text-blue-950"
+                    ? "font-semibold text-amber-600"
+                    : "text-slate-700 hover:text-neutral-950"
                     }`}
                 >
                   <span>{category}</span>
                   <span
                     className={` font-mono text-xs font-semibold ${isCurrent
-                      ? " text-red-600"
-                      : " text-blue-950"
+                      ? " text-amber-600"
+                      : " text-neutral-950"
                       }`}
                   >
                     0{info.count}
@@ -280,7 +280,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
 
       {/* Popular Tags Widget */}
       <div className="rounded-sm border border-slate-200 bg-white p-6 shadow-[0_2px_16px_-4px_rgba(15,23,42,0.06)]">
-        <h2 className="text-base font-bold tracking-tight text-blue-950">
+        <h2 className="text-base font-bold tracking-tight text-neutral-950">
           Popular Tags
         </h2>
 
@@ -295,8 +295,8 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                 key={tag.label}
                 href={tag.href}
                 className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${isCurrent
-                  ? "bg-red-600 text-white"
-                  : "bg-slate-100 text-blue-950 hover:bg-blue-950 hover:text-white"
+                  ? "bg-amber-400 text-neutral-950"
+                  : "bg-slate-100 text-neutral-950 hover:bg-neutral-950 hover:text-white"
                   }`}
               >
                 {tag.label}
@@ -307,7 +307,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
       </div>
 
       {/* Newsletter Widget */}
-      <div className="rounded-sm bg-blue-950 p-6 text-white shadow-[0_14px_32px_-12px_rgba(11,30,61,0.35)]">
+      <div className="rounded-sm bg-neutral-950 p-6 text-white shadow-[0_14px_32px_-12px_rgba(11,30,61,0.35)]">
         <div>
 
           <h2 className="mt-1 text-base font-bold tracking-tight text-white">
@@ -316,9 +316,9 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
         </div>
 
         {subscribed ? (
-          <div className="mt-4 rounded-sm border border-blue-800 bg-blue-900/60 p-4 text-sm text-blue-100">
+          <div className="mt-4 rounded-sm border border-neutral-800 bg-neutral-900/60 p-4 text-sm text-zinc-200">
             <p className="font-semibold text-white">You&apos;re subscribed!</p>
-            <p className="mt-1 text-xs leading-relaxed text-blue-200">
+            <p className="mt-1 text-xs leading-relaxed text-zinc-300">
               We&apos;ll send new Bengal travel guides and route tips to{" "}
               <span className="font-medium text-white">{email}</span>.
             </p>
@@ -328,14 +328,14 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                 setEmail("");
                 setSubscribed(false);
               }}
-              className="mt-3 text-xs font-semibold text-red-300 hover:text-red-200 cursor-pointer"
+              className="mt-3 text-xs font-semibold text-yellow-300 hover:text-yellow-200 cursor-pointer"
             >
               Use another email
             </button>
           </div>
         ) : (
           <>
-            <p className="mt-3 text-xs leading-relaxed text-blue-200">
+            <p className="mt-3 text-xs leading-relaxed text-zinc-300">
               Get seasonal hill &amp; coastal route guides plus fleet updates
               delivered right to your inbox.
             </p>
@@ -353,7 +353,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                   onChange={(e) => setEmail(e.target.value)}
                   className={`w-full rounded-sm border bg-white py-3 pl-3.5 pr-9 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:outline-none focus:ring-0 ${getValidationBorderClass(
                     isEmailOk,
-                    "border-blue-800 focus:border-red-500"
+                    "border-neutral-800 focus:border-amber-500"
                   )}`}
                 />
                 {isEmailOk && (
@@ -366,7 +366,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                 )}
               </div>
               {newsletterError && (
-                <p className="text-xs font-medium text-red-300">
+                <p className="text-xs font-medium text-yellow-300">
                   {newsletterError}
                 </p>
               )}
@@ -374,7 +374,7 @@ export default function BlogSidebar({ currentPost }: BlogSidebarProps) {
                 type="submit"
                 disabled={submitting}
                 aria-busy={submitting}
-                className="w-full rounded-sm bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 cursor-pointer disabled:cursor-wait disabled:opacity-70"
+                className="w-full rounded-sm bg-amber-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-amber-300 cursor-pointer disabled:cursor-wait disabled:opacity-70"
               >
                 {submitting ? "Subscribing..." : "Subscribe"}
               </button>
