@@ -66,7 +66,7 @@ const BaseEnvSchema = z.object({
   R2_ENDPOINT: optionalString,
 
   /** Featurable API base URL (Google reviews). Only changed for tests. */
-  FEATURABLE_API_URL: z.url().default("https://featurable.com/api/v2"),
+  FEATURABLE_API_URL: z.url().default("https://api.featurable.com/v2"),
 
   // ── Email (only sent when NODE_ENV=production) ──────────────────────────
   /** "resend" or "smtp". Default: resend when RESEND_API_KEY is set, else smtp. */

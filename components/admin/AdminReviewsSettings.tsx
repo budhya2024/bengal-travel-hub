@@ -34,7 +34,7 @@ export default function AdminReviewsSettings({ surface, inputCls, headingText, m
       .catch((err) => setMessage({ ok: false, text: errorMessage(err) }));
   }, []);
 
-  const save = async (input: { widgetId: string; apiKey?: string }, success: (s: ReviewSettingsStatus) => string) => {
+  const save = async (input: { widgetId: string; apiKey?: string; removeApiKey?: boolean }, success: (s: ReviewSettingsStatus) => string) => {
     setBusy(true);
     setMessage(null);
     try {
@@ -59,8 +59,8 @@ export default function AdminReviewsSettings({ surface, inputCls, headingText, m
       <div>
         <h2 className={`text-sm font-bold ${headingText}`}>Google Reviews (Featurable)</h2>
         <p className={`mt-1 text-xs ${mutedText}`}>
-          Shows your real Google reviews in the reviews section of the Home and About pages. Find the widget ID
-          and API key in your Featurable account. Reviews refresh automatically about every hour.
+          Shows your real Google reviews in the reviews section of the Home and About pages. Paste the widget ID
+          from your Featurable account (Widgets → your widget). Reviews refresh automatically about every hour.
         </p>
       </div>
 
@@ -88,13 +88,13 @@ export default function AdminReviewsSettings({ surface, inputCls, headingText, m
         </div>
         <div>
           <label htmlFor="featurable-api-key" className={`mb-1 block text-xs font-semibold ${mutedText}`}>
-            Featurable API Key
+            Featurable API Key <span className="font-normal">(optional)</span>
           </label>
           <input
             id="featurable-api-key"
             type="password"
             className={`${inputCls} font-mono text-xs`}
-            placeholder={status?.apiKeyHint ? `Saved (${status.apiKeyHint}) — leave empty to keep` : "Paste your API key"}
+            placeholder={status?.apiKeyHint ? `Saved (${status.apiKeyHint}) — leave empty to keep` : "Not needed for most widgets"}
             value={apiKey}
             maxLength={256}
             autoComplete="new-password"
@@ -118,6 +118,16 @@ export default function AdminReviewsSettings({ surface, inputCls, headingText, m
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Refresh Now</span>
               </button>
+              {status?.apiKeyHint && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void save({ widgetId: status.widgetId, removeApiKey: true }, () => "API key removed. Reviews still load with the widget ID.")}
+                  className={`${btn} text-current hover:bg-slate-500/10`}
+                >
+                  Remove API Key
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy}

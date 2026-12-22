@@ -74,8 +74,22 @@ describe("Featurable API", () => {
     const fetchImpl = vi.fn(async () => Response.json({ success: true, widget }));
     await expect(fetchFeaturableWidget(settings, fetchImpl as unknown as typeof fetch)).resolves.toEqual(widget);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://featurable.com/api/v2/widgets/4b3f8c1e-aaaa-bbbb");
+    expect(url).toBe("https://api.featurable.com/v2/widgets/4b3f8c1e-aaaa-bbbb");
     expect((init.headers as Record<string, string>)["X-API-Key"]).toBe("secret-key-123");
+  });
+
+  it("works with the widget ID alone (no key header sent)", async () => {
+    const { fetchFeaturableWidget } = await load();
+    const fetchImpl = vi.fn(async () => Response.json({ success: true, widget }));
+    await fetchFeaturableWidget({ widgetId: "4b3f8c1e-aaaa-bbbb" }, fetchImpl as unknown as typeof fetch);
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.headers).not.toHaveProperty("X-API-Key");
+  });
+
+  it("401 without a key → asks for one", async () => {
+    const { fetchFeaturableWidget } = await load();
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 401 }));
+    await expect(fetchFeaturableWidget({ widgetId: "4b3f8c1e-aaaa-bbbb" }, fetchImpl as unknown as typeof fetch)).rejects.toThrow(/needs an API key/);
   });
 
   it.each([

@@ -119,8 +119,8 @@ export interface ReviewSettingsStatus {
 
 export const getReviewSettings = () => api<ReviewSettingsStatus>("/api/admin/reviews");
 
-/** Checks the widget with Featurable and saves it. Empty apiKey keeps the saved key; empty widgetId turns reviews off. */
-export const saveReviewSettings = (input: { widgetId: string; apiKey?: string }) =>
+/** Checks the widget with Featurable and saves it. API key is optional (empty keeps a saved one); empty widgetId turns reviews off. */
+export const saveReviewSettings = (input: { widgetId: string; apiKey?: string; removeApiKey?: boolean }) =>
   api<ReviewSettingsStatus>("/api/admin/reviews", { method: "PUT", json: input });
 
 export async function adminLogout(): Promise<void> {

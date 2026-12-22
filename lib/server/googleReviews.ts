@@ -8,8 +8,9 @@ import type { GoogleReviewCard, GoogleReviewsData } from "@/lib/reviews";
 /*
  * Real Google reviews via Featurable (https://featurable.com).
  *
- * The admin saves a Featurable widget ID + API key (stored in site_settings;
- * the key never leaves the server). Public pages read getGoogleReviews(),
+ * The admin saves a Featurable widget ID, plus an API key if their account
+ * needs one (stored in site_settings; the key never leaves the server).
+ * Featurable serves a widget's reviews by its ID alone. Public pages read getGoogleReviews(),
  * (lib/server/content.ts), cached for about an hour. Every successful fetch is also saved as
  * a snapshot, so if Featurable is unreachable the last good reviews are shown.
  * With no widget configured the section keeps its built-in sample reviews.
@@ -22,7 +23,8 @@ const MAX_TEXT = 280;
 
 export interface ReviewSettings {
   widgetId: string;
-  apiKey: string;
+  /** Optional: Featurable serves widgets without a key. */
+  apiKey?: string;
 }
 
 /** Stored review, without the relative time (computed when shown). */
@@ -59,14 +61,20 @@ export async function fetchFeaturableWidget(
   let res: Response;
   try {
     res = await fetchImpl(url, {
-      headers: { Accept: "application/json", "X-API-Key": settings.apiKey },
+      headers: { Accept: "application/json", ...(settings.apiKey ? { "X-API-Key": settings.apiKey } : {}) },
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
   } catch {
     throw new ReviewsError("Could not reach Featurable. Please try again in a moment.");
   }
-  if (res.status === 401 || res.status === 403) throw new ReviewsError("Featurable rejected the API key. Check the key in Featurable → Settings → Developer.");
+  if (res.status === 401 || res.status === 403) {
+    throw new ReviewsError(
+      settings.apiKey
+        ? "Featurable rejected the API key. Check the key in Featurable → Settings → Developer, or remove it."
+        : "Featurable needs an API key for this widget. Add the key from Featurable → Settings → Developer."
+    );
+  }
   if (res.status === 404) throw new ReviewsError("No Featurable widget was found with this ID.");
   if (!res.ok) throw new ReviewsError(`Featurable returned an error (HTTP ${res.status}). Please try again later.`);
   const body = (await res.json().catch(() => null)) as { widget?: FeaturableWidget } | null;

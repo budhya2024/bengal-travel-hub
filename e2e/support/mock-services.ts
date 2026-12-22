@@ -166,7 +166,8 @@ function featurable(req: http.IncomingMessage, res: http.ServerResponse, url: UR
     res.writeHead(200, { "content-type": "image/png" });
     return res.end(AVATAR);
   }
-  if (req.headers["x-api-key"] !== FEATURABLE.apiKey) {
+  const key = req.headers["x-api-key"];
+  if (key !== undefined && key !== FEATURABLE.apiKey) {
     res.writeHead(401, { "content-type": "application/json" });
     return res.end(JSON.stringify({ success: false, message: "Unauthorized" }));
   }

@@ -195,7 +195,7 @@ export const leadStatusSchemas = {
   subscribers: z.object({ status: z.enum(["Subscribed", "Unsubscribed"]) }),
 } as const;
 
-/** Featurable settings: empty widgetId turns real reviews off; empty apiKey keeps the saved key. */
+/** Featurable settings: empty widgetId turns real reviews off; apiKey is optional (empty keeps the saved one). */
 export const reviewSettingsSchema = z.object({
   widgetId: z
     .string()
@@ -206,8 +206,9 @@ export const reviewSettingsSchema = z.object({
     .string()
     .trim()
     .max(256)
-    .refine((v) => v === "" || /^\S{8,256}$/.test(v), "Enter the API key from Featurable")
+    .refine((v) => v === "" || /^\S{8,256}$/.test(v), "Enter the API key from Featurable, or leave it empty")
     .optional(),
+  removeApiKey: z.boolean().optional(),
 });
 
 export const bulkDeleteSchema = z.object({

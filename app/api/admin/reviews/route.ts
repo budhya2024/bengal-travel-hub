@@ -14,19 +14,19 @@ import {
 import { HttpError, json, readJson } from "@/lib/server/http";
 import { reviewSettingsSchema } from "@/lib/server/validation";
 
-/** Current Google reviews setup. The API key is only ever returned masked. */
+/** Current Google reviews setup. The API key (optional) is only ever returned masked. */
 export const GET = adminRoute(async () => {
   const db = getDb();
   const [settings, snapshot] = await Promise.all([getReviewSettings(db), getReviewSnapshot(db)]);
   return json({
     widgetId: settings?.widgetId ?? "",
-    apiKeyHint: settings ? maskKey(settings.apiKey) : null,
+    apiKeyHint: settings?.apiKey ? maskKey(settings.apiKey) : null,
     lastSync: settings && snapshot ? { fetchedAt: snapshot.fetchedAt, count: snapshot.reviews.length } : null,
   });
 });
 
 /**
- * Saves the Featurable widget ID + API key after checking them with Featurable
+ * Saves the Featurable widget ID (+ optional API key) after checking it with Featurable
  * (so a typo is reported here, not discovered on the live site). Saving the
  * same ID again refreshes the reviews; an empty ID switches real reviews off.
  */
@@ -40,10 +40,10 @@ export const PUT = adminRoute(async (request) => {
     return json({ widgetId: "", apiKeyHint: null, lastSync: null });
   }
 
+  // Empty key field keeps a saved key; removeApiKey drops it.
   const saved = await getReviewSettings(db);
-  const apiKey = body.apiKey || saved?.apiKey;
-  if (!apiKey) throw new HttpError(400, "Enter the API key from Featurable.");
-  const settings = { widgetId: body.widgetId, apiKey };
+  const apiKey = body.removeApiKey ? undefined : body.apiKey || saved?.apiKey || undefined;
+  const settings = apiKey ? { widgetId: body.widgetId, apiKey } : { widgetId: body.widgetId };
 
   let widget;
   try {
@@ -67,7 +67,7 @@ export const PUT = adminRoute(async (request) => {
   invalidateReviews();
   return json({
     widgetId: settings.widgetId,
-    apiKeyHint: maskKey(apiKey),
+    apiKeyHint: apiKey ? maskKey(apiKey) : null,
     lastSync: { fetchedAt: snapshot.fetchedAt, count: snapshot.reviews.length },
   });
 });

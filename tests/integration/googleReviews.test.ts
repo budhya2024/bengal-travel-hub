@@ -39,6 +39,12 @@ describe("loadGoogleReviews", () => {
     expect((await getReviewSnapshot(db()))?.reviews.map((r) => r.name)).toEqual(["Fresh"]);
   });
 
+  it("works with a widget ID and no API key", async () => {
+    await saveReviewSettings(db(), { widgetId: "widget-0002" }, toSnapshot(widget("Old")));
+    const fetchImpl = ok(widget("Keyless"));
+    expect((await loadGoogleReviews(db(), fetchImpl))?.reviews[0].name).toBe("Keyless");
+  });
+
   it("Featurable down → last saved reviews", async () => {
     await saveReviewSettings(db(), settings, toSnapshot(widget("Saved")));
     const data = await loadGoogleReviews(db(), down);
