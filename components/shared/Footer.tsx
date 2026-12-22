@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useSiteData } from "@/lib/adminStore";
 import FooterSubscribeForm from "@/components/shared/FooterSubscribeForm";
@@ -120,12 +121,14 @@ export default function Footer() {
           {/* Brand Summary & Social Media Icons */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-neutral-950 shadow-sm">
-                <CarBrandIcon className="h-4 w-4" />
-              </span>
-              <span className="text-base font-semibold tracking-tight text-white">
-                Bengal Traveller Hub
-              </span>
+
+              <Image
+                src="/assets/images/logo-with-text.png"
+                height={60}
+                width={140}
+                alt="Bengal Traveller Hub"
+                className="h-12 sm:h-16 w-auto shrink-0 object-contain"
+              />
             </Link>
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-zinc-300/90">
               A curated fleet of clean, spacious 5-seater and 7-seater vehicles
@@ -246,7 +249,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-neutral-800 pt-6 text-xs text-blue-300 md:flex-row md:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-neutral-800 pt-6 text-xs text-white md:flex-row md:items-center">
           <p>&copy; 2026 Bengal Traveller Hub. All rights reserved.</p>
           <nav
             aria-label="Legal and policy links"

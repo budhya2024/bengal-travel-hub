@@ -46,7 +46,7 @@ export default function CarCard({
         className="flex flex-1 flex-col cursor-pointer focus:outline-none"
       >
         {/* Car Image Slideshow */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
           {primaryImage && (
             <Image
               src={primaryImage.src}

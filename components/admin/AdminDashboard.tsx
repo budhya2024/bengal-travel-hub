@@ -238,9 +238,11 @@ export default function AdminDashboard() {
             }`}
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
-              <CarBrandIcon className="h-4 w-4" />
-            </span>
+            <img
+              src="/assets/images/logo.png"
+              alt="Bengal Traveller Hub"
+              className="h-8 w-8 shrink-0 rounded-full object-contain"
+            />
             <div>
               <p className={`text-sm font-bold leading-tight ${headingText}`}>
                 BTH Admin
@@ -296,11 +298,10 @@ export default function AdminDashboard() {
           <Link
             href="/admin/notifications"
             onClick={() => setMobileNavOpen(false)}
-            className={`flex w-full items-center justify-between gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-              darkMode
+            className={`flex w-full items-center justify-between gap-2.5 rounded-[4px] px-3 py-2.5 text-left text-sm font-medium transition-colors ${darkMode
                 ? "text-slate-300 hover:bg-[#1B2742] hover:text-white"
                 : "text-slate-700 hover:bg-slate-100 hover:text-neutral-950"
-            }`}
+              }`}
           >
             <span className="flex items-center gap-2.5">
               <Bell className="h-4 w-4 shrink-0" />
@@ -357,9 +358,8 @@ export default function AdminDashboard() {
             {toastMessage && (
               <span
                 role="status"
-                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold text-white ${
-                  adminSync.error ? "bg-amber-400" : "bg-green-600"
-                }`}
+                className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold text-white ${adminSync.error ? "bg-amber-400" : "bg-green-600"
+                  }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {toastMessage}
@@ -491,11 +491,10 @@ export default function AdminDashboard() {
                               e.target.value as "month" | "day" | "custom"
                             )
                           }
-                          className={`rounded-[4px] border px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer ${
-                            darkMode
+                          className={`rounded-[4px] border px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer ${darkMode
                               ? "border-[#24324B] bg-[#0F172A] text-slate-200"
                               : "border-slate-200 bg-white text-neutral-950"
-                          }`}
+                            }`}
                         >
                           <option value="day">Daily (Last 7 Days)</option>
                           <option value="month">Monthly (Jan – Dec)</option>
@@ -503,11 +502,10 @@ export default function AdminDashboard() {
                         </select>
 
                         <div
-                          className={`inline-flex rounded-[4px] border p-0.5 ${
-                            darkMode
+                          className={`inline-flex rounded-[4px] border p-0.5 ${darkMode
                               ? "border-[#24324B] bg-[#0F172A]"
                               : "border-slate-200 bg-slate-50"
-                          }`}
+                            }`}
                         >
                           {(
                             [
@@ -519,11 +517,10 @@ export default function AdminDashboard() {
                               key={st.id}
                               type="button"
                               onClick={() => setChartStyle(st.id)}
-                              className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                                chartStyle === st.id
+                              className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold cursor-pointer ${chartStyle === st.id
                                   ? "bg-amber-400 text-neutral-950"
                                   : mutedText
-                              }`}
+                                }`}
                             >
                               {st.label}
                             </button>
@@ -571,9 +568,8 @@ export default function AdminDashboard() {
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <span
-                          className={`h-2.5 w-2.5 rounded-[4px] ${
-                            darkMode ? "bg-blue-500" : "bg-blue-950"
-                          }`}
+                          className={`h-2.5 w-2.5 rounded-[4px] ${darkMode ? "bg-blue-500" : "bg-blue-950"
+                            }`}
                         />
                         <span className={mutedText}>Contact Leads</span>
                       </span>
@@ -705,9 +701,8 @@ export default function AdminDashboard() {
                                 <div
                                   title={`Contacts: ${bar.contacts}`}
                                   style={{ height: `${contactPct}%` }}
-                                  className={`w-3 rounded-t-[4px] transition-all ${
-                                    darkMode ? "bg-blue-500" : "bg-blue-950"
-                                  }`}
+                                  className={`w-3 rounded-t-[4px] transition-all ${darkMode ? "bg-blue-500" : "bg-blue-950"
+                                    }`}
                                 />
                               </div>
                               <span
@@ -985,11 +980,10 @@ export default function AdminDashboard() {
                                         "Updated booking status"
                                       );
                                     }}
-                                    className={`rounded-[4px] border px-2 py-1 text-xs font-semibold outline-none ${
-                                      darkMode
+                                    className={`rounded-[4px] border px-2 py-1 text-xs font-semibold outline-none ${darkMode
                                         ? "border-[#24324B] bg-[#0F172A] text-slate-200"
                                         : "border-slate-200 bg-white text-neutral-950"
-                                    }`}
+                                      }`}
                                   >
                                     <option value="New">New</option>
                                     <option value="Pending">Pending</option>
@@ -1831,12 +1825,12 @@ export default function AdminDashboard() {
                                       blogPosts: data.blogPosts.map((p, i) =>
                                         i === index
                                           ? {
-                                              ...p,
-                                              status:
-                                                status === "Published"
-                                                  ? "Draft"
-                                                  : "Published",
-                                            }
+                                            ...p,
+                                            status:
+                                              status === "Published"
+                                                ? "Draft"
+                                                : "Published",
+                                          }
                                           : p
                                       ),
                                     },

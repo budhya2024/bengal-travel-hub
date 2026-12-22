@@ -7,7 +7,7 @@ import { CalendarCheck, Phone } from "lucide-react";
 import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
 import { useSiteData } from "@/lib/adminStore";
 import { toTelHref } from "@/lib/validation";
-import { CarBrandIcon, CloseIcon, MenuIcon } from "@/components/shared/Icons";
+import { CloseIcon, MenuIcon } from "@/components/shared/Icons";
 import Image from "next/image";
 
 interface HeaderProps {
@@ -79,29 +79,28 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
           {/* Brand Logo */}
           <Link
             href="/"
-            className="group flex items-center gap-3.5 py-2 focus:outline-none"
+            className="group flex items-center gap-1 py-2 focus:outline-none"
           >
 
             <Image
-              src="/assets/images/logo.png"
+              src="/assets/images/iconlogo.png"
               height={100}
               width={100}
-              alt="bengal travel hub"
+              alt="Bengal Traveller Hub"
               priority
-              className={`shrink-0 object-contain transition-all duration-300 ${
-                isScrolled
-                  ? "h-11 w-11 translate-y-0 sm:h-12 sm:w-12"
-                  : "h-20 w-20 translate-y-3 drop-shadow-lg sm:h-24 sm:w-24 sm:translate-y-4"
-              }`}
+              className={`shrink-0 rounded-full   object-contain transition-all duration-300 ${isScrolled
+                ? "h-11 w-11 translate-y-0 sm:h-15 sm:w-15"
+                : "h-20 w-20 translate-y-3 drop-shadow-lg sm:h-24 sm:w-24 sm:translate-y-4"
+                }`}
             />
-            <div className="flex flex-col">
-              <span className="text-base font-bold tracking-tight text-white sm:text-[17px]">
-                Bengal Traveller Hub
-              </span>
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-300/80">
-                Curated Car Rentals
-              </span>
-            </div>
+            <Image
+              src="/assets/images/text-logo.png"
+              height={48}
+              width={180}
+              alt="Bengal Traveller Hub"
+              priority
+              className=" h-14 sm:h-18 w-auto shrink-0 object-contain"
+            />
           </Link>
 
           {/* Desktop Navigation & Right Actions */}
@@ -196,17 +195,20 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center gap-2.5 focus:outline-none"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
-                <CarBrandIcon className="h-4 w-4 text-white" />
-              </span>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold tracking-tight text-white">
-                  Bengal Traveller Hub
-                </span>
-                <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-300/80">
-                  Curated Car Rentals
-                </span>
-              </div>
+              <Image
+                src="/assets/images/iconlogo.png"
+                height={40}
+                width={40}
+                alt="Bengal Traveller Hub"
+                className="h-9 w-9 shrink-0 rounded-full object-contain"
+              />
+              <Image
+                src="/assets/images/text-logo.png"
+                height={32}
+                width={140}
+                alt="Bengal Traveller Hub"
+                className="h-7 w-auto shrink-0 object-contain"
+              />
             </Link>
             <button
               type="button"

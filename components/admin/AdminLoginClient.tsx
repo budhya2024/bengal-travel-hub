@@ -72,9 +72,11 @@ export default function AdminLoginClient() {
     >
       <div className={`w-full max-w-md rounded-[4px] border p-6 shadow-sm sm:p-8 ${surface}`}>
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
-            <CarBrandIcon className="h-5 w-5" />
-          </span>
+          <img
+            src="/assets/images/logo.png"
+            alt="Bengal Traveller Hub"
+            className="h-12 w-12 shrink-0 rounded-full object-contain"
+          />
           <div>
             <h1 className={`text-lg font-bold ${headingText}`}>
               Bengal Traveller Hub
@@ -143,11 +145,10 @@ export default function AdminLoginClient() {
 
           {showForgot && (
             <div
-              className={`rounded-[4px] border p-3 text-xs ${
-                darkMode
-                  ? "border-[#24324B] bg-[#0F172A] text-slate-300"
-                  : "border-amber-200 bg-amber-50 text-neutral-900"
-              }`}
+              className={`rounded-[4px] border p-3 text-xs ${darkMode
+                ? "border-[#24324B] bg-[#0F172A] text-slate-300"
+                : "border-amber-200 bg-amber-50 text-neutral-900"
+                }`}
             >
               <p className="font-semibold">Need a password reset?</p>
               <p className="mt-1">

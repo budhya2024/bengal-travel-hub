@@ -97,7 +97,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
               </div>
 
               {/* Main Large Photo matching Booking Form height */}
-              <div className="relative aspect-[16/10] min-h-[240px] w-full overflow-hidden rounded-sm border border-slate-200 bg-slate-100 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.08)] sm:aspect-auto sm:flex-1 sm:h-[400px] lg:h-full lg:min-h-[430px]">
+              <div className="relative aspect-[4/3] min-h-[240px] w-full overflow-hidden rounded-sm border border-slate-200 bg-slate-100 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.08)] sm:aspect-auto sm:flex-1 sm:h-[400px] lg:h-full lg:min-h-[430px]">
                 <Image
                   src={activeImage.src}
                   alt={activeImage.alt}

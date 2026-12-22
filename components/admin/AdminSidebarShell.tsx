@@ -84,9 +84,11 @@ export default function AdminSidebarShell({
             }`}
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 text-neutral-950">
-              <CarBrandIcon className="h-4 w-4" />
-            </span>
+            <img
+              src="/assets/images/logo.png"
+              alt="Bengal Traveller Hub"
+              className="h-12 w-12 shrink-0 rounded-full object-contain"
+            />
             <div>
               <p className={`text-sm font-bold leading-tight ${headingText}`}>
                 BTH Admin
