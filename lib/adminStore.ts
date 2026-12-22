@@ -110,6 +110,18 @@ export function getAdminSession(): Promise<{ email: string }> {
   return api("/api/admin/auth/session");
 }
 
+// ── Forgotten password (no session needed) ───────────────────────────────────
+
+export const requestPasswordReset = (email: string) =>
+  api<{ ok: true; message: string }>("/api/admin/auth/forgot-password", { method: "POST", json: { email } });
+
+/** Resolves if the reset link still works; rejects with a readable message otherwise. */
+export const checkResetToken = (token: string) =>
+  api<{ ok: true }>("/api/admin/auth/reset-password", { method: "POST", json: { token } });
+
+export const resetPassword = (token: string, password: string) =>
+  api<{ ok: true }>("/api/admin/auth/reset-password", { method: "POST", json: { token, password } });
+
 export interface ReviewSettingsStatus {
   widgetId: string;
   /** Masked saved key, e.g. "••••1a2b"; null when none is saved. */

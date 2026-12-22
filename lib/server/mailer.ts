@@ -173,3 +173,24 @@ export async function notifyNewContactMessage(msg: ContactMessageRecord): Promis
   }
   await Promise.all(jobs);
 }
+
+/** Emails a password reset link to an admin. Outside production the link is logged instead. */
+export async function sendPasswordResetEmail(to: string, link: string, minutes: number): Promise<void> {
+  if (!isEmailEnabled()) {
+    console.info(`[mail:dev] Password reset link for ${to} (valid ${minutes} min): ${link}`);
+    return;
+  }
+  const safeLink = escapeHtml(link);
+  await send({
+    to,
+    subject: "Reset your admin password — Bengal Traveller Hub",
+    text: `Someone asked to reset the password for the Bengal Traveller Hub admin account ${to}.\n\nSet a new password here (the link works once and expires in ${minutes} minutes):\n${link}\n\nIf this wasn't you, ignore this email — your password stays the same.`,
+    html: layout(
+      "Reset your admin password",
+      `<p>Someone asked to reset the password for the admin account <strong>${escapeHtml(to)}</strong>.</p>
+<p style="margin:20px 0"><a href="${safeLink}" style="background:#fbbf24;color:#0a0a0a;padding:10px 18px;text-decoration:none;font-weight:bold;border-radius:4px">Set a new password</a></p>
+<p style="color:#64748b;font-size:13px">The link works once and expires in ${minutes} minutes. If the button doesn't work, copy this address into your browser:<br>${safeLink}</p>
+<p style="color:#64748b;font-size:13px">If this wasn't you, ignore this email — your password stays the same.</p>`
+    ),
+  });
+}

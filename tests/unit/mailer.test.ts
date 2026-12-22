@@ -194,3 +194,26 @@ describe("mailer in production", () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining("[mail] Failed to send"), expect.any(Error));
   });
 });
+
+describe("password reset email", () => {
+  it("development: logs the link instead of sending", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const { mailer, sendEmail } = await loadResendMailer({ ...RESEND_PROD, NODE_ENV: "development" });
+    await mailer.sendPasswordResetEmail("owner@hub.test", "https://hub.test/admin/reset-password#token=abc", 30);
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(String(info.mock.calls[0][0])).toContain("#token=abc");
+  });
+
+  it("production: sends the link to the admin", async () => {
+    const { mailer, sendEmail } = await loadResendMailer(RESEND_PROD);
+    await mailer.sendPasswordResetEmail("owner@hub.test", "https://hub.test/admin/reset-password#token=abc", 30);
+    expect(sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: ["owner@hub.test"],
+        subject: "Reset your admin password — Bengal Traveller Hub",
+        text: expect.stringContaining("https://hub.test/admin/reset-password#token=abc"),
+        html: expect.stringContaining('href="https://hub.test/admin/reset-password#token=abc"'),
+      })
+    );
+  });
+});

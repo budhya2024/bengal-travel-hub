@@ -181,6 +181,22 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address")),
+});
+
+const resetToken = z.string().trim().min(20, "This reset link is invalid.").max(200, "This reset link is invalid.");
+
+/** Without a password: only checks that the link still works. */
+export const resetPasswordSchema = z.object({
+  token: resetToken,
+  password: z
+    .string()
+    .min(MIN_PASSWORD_LENGTH, `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+    .max(200)
+    .optional(),
+});
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required").max(200),
   newPassword: z

@@ -195,6 +195,21 @@ export const adminUsers = pgTable(
   (t) => [uniqueIndex("admin_users_email_idx").on(t.email)]
 );
 
+/** One-time password reset links. Only the SHA-256 of the token is stored. */
+export const adminPasswordResets = pgTable(
+  "admin_password_resets",
+  {
+    id: text("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ip: text("ip"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("admin_password_resets_user_idx").on(t.userId)]
+);
+
 export const adminSessions = pgTable(
   "admin_sessions",
   {
