@@ -65,6 +65,9 @@ const BaseEnvSchema = z.object({
   /** Optional S3 endpoint override, e.g. https://<account>.eu.r2.cloudflarestorage.com for EU buckets. */
   R2_ENDPOINT: optionalString,
 
+  /** Featurable API base URL (Google reviews). Only changed for tests. */
+  FEATURABLE_API_URL: z.url().default("https://featurable.com/api/v2"),
+
   // ── Email (only sent when NODE_ENV=production) ──────────────────────────
   /** "resend" or "smtp". Default: resend when RESEND_API_KEY is set, else smtp. */
   MAIL_PROVIDER: z.enum(["resend", "smtp"]).optional(),

@@ -2,6 +2,8 @@ import "server-only";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/lib/server/db";
 import { loadContent } from "@/lib/server/contentStore";
+import { loadGoogleReviews } from "@/lib/server/googleReviews";
+import type { GoogleReviewsData } from "@/lib/reviews";
 import type { BlogPost } from "@/lib/blog";
 import type { Car } from "@/lib/cars";
 import type { SiteContent, SiteData } from "@/lib/siteData";
@@ -63,4 +65,26 @@ export async function getPublicSiteData(): Promise<SiteData> {
     contactMessages: [],
     subscribers: [],
   };
+}
+
+// ── Google reviews (Featurable) ──────────────────────────────────────────────
+
+export const REVIEWS_TAG = "google-reviews";
+
+/** Real Google reviews for the reviews section, refreshed about hourly; null = not set up. */
+export async function getGoogleReviews(): Promise<GoogleReviewsData | null> {
+  "use cache";
+  cacheTag(REVIEWS_TAG);
+  cacheLife("hours");
+  try {
+    return await loadGoogleReviews(getDb());
+  } catch (err) {
+    console.error("[reviews] Could not load reviews:", err);
+    return null;
+  }
+}
+
+/** Show newly saved review settings right away. */
+export function invalidateReviews(): void {
+  revalidateTag(REVIEWS_TAG, { expire: 0 });
 }

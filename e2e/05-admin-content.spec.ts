@@ -5,7 +5,7 @@ import { MOCK_URL } from "./support/constants";
 import { expect, isoDay, resetContent, test, trackPageErrors, uid } from "./support/fixtures";
 import { fieldByLabel, gotoDashboard, openTab, waitForSaves } from "./support/admin";
 
-const CAR_IMAGE = readFileSync(path.join(process.cwd(), "public/images/cars/honda-city-1.jpg"));
+const CAR_IMAGE = readFileSync(path.join(process.cwd(), "e2e/support/test-car.jpg"));
 
 test.describe("admin content editing → public site", () => {
   test.beforeEach(async ({ admin, request }) => {

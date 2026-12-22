@@ -30,6 +30,7 @@ const appEnv = {
   R2_ENDPOINT: MOCK_URL,
   R2_PUBLIC_URL: `${MOCK_URL}/public`,
   R2_KEY_PREFIX: "uploads",
+  FEATURABLE_API_URL: `${MOCK_URL}/featurable`,
   // Always the local fake SMTP server, even if RESEND_API_KEY is in .env.local.
   MAIL_PROVIDER: "smtp",
   SMTP_HOST: "127.0.0.1",

@@ -27,6 +27,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import AdminReviewsSettings from "@/components/admin/AdminReviewsSettings";
 import { CarBrandIcon } from "@/components/shared/Icons";
 import {
   adminLogout,
@@ -95,7 +96,7 @@ export default function AdminDashboard() {
     "privacy"
   );
   const [homeTab, setHomeTab] = useState<
-    "services" | "process" | "routes" | "stats" | "faqs"
+    "services" | "process" | "routes" | "stats" | "faqs" | "reviews"
   >("services");
   const [newRoute, setNewRoute] = useState("");
   const [chartRange, setChartRange] = useState<"month" | "day" | "custom">(
@@ -1215,6 +1216,7 @@ export default function AdminDashboard() {
                     { id: "routes", label: "Routes We Serve" },
                     { id: "stats", label: "Trust Stats" },
                     { id: "faqs", label: "FAQs" },
+                    { id: "reviews", label: "Google Reviews" },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1233,6 +1235,15 @@ export default function AdminDashboard() {
                 ))}
               </div>
             </div>
+          )}
+
+          {activeTab === "home" && homeTab === "reviews" && (
+            <AdminReviewsSettings
+              surface={surface}
+              inputCls={inputCls}
+              headingText={headingText}
+              mutedText={mutedText}
+            />
           )}
 
           {/* 3. SERVICES */}

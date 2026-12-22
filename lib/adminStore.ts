@@ -110,6 +110,19 @@ export function getAdminSession(): Promise<{ email: string }> {
   return api("/api/admin/auth/session");
 }
 
+export interface ReviewSettingsStatus {
+  widgetId: string;
+  /** Masked saved key, e.g. "••••1a2b"; null when none is saved. */
+  apiKeyHint: string | null;
+  lastSync: { fetchedAt: string; count: number } | null;
+}
+
+export const getReviewSettings = () => api<ReviewSettingsStatus>("/api/admin/reviews");
+
+/** Checks the widget with Featurable and saves it. Empty apiKey keeps the saved key; empty widgetId turns reviews off. */
+export const saveReviewSettings = (input: { widgetId: string; apiKey?: string }) =>
+  api<ReviewSettingsStatus>("/api/admin/reviews", { method: "PUT", json: input });
+
 export async function adminLogout(): Promise<void> {
   await adminStore.flushAll();
   try {

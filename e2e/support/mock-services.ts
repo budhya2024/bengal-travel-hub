@@ -7,6 +7,7 @@
  */
 import http from "node:http";
 import net from "node:net";
+import { FEATURABLE } from "./constants";
 
 const HTTP_PORT = Number(process.env.MOCK_HTTP_PORT ?? 3201);
 const SMTP_PORT = Number(process.env.MOCK_SMTP_PORT ?? 2526);
@@ -27,6 +28,8 @@ http
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
       const body = Buffer.concat(chunks);
+      // Featurable API: GET /featurable/widgets/<id> with X-API-Key.
+      if (url.pathname.startsWith("/featurable/")) return featurable(req, res, url);
       if (url.pathname === "/__test/mails") return sendJson(res, mails);
       if (url.pathname === "/__test/puts") return sendJson(res, puts);
       if (url.pathname === "/__test/deletes") return sendJson(res, deletes);
@@ -149,4 +152,59 @@ function decodeSubject(value: string): string {
         : decodeURIComponent(text.replace(/_/g, " ").replace(/=([0-9A-F]{2})/gi, "%$1"))
     )
     .trim();
+}
+
+// ── Fake Featurable API ──────────────────────────────────────────────────────
+// 1×1 PNG served as the reviewer's Google profile photo.
+const AVATAR = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64"
+);
+
+function featurable(req: http.IncomingMessage, res: http.ServerResponse, url: URL) {
+  if (url.pathname === "/featurable/avatar.png") {
+    res.writeHead(200, { "content-type": "image/png" });
+    return res.end(AVATAR);
+  }
+  if (req.headers["x-api-key"] !== FEATURABLE.apiKey) {
+    res.writeHead(401, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ success: false, message: "Unauthorized" }));
+  }
+  const id = decodeURIComponent(url.pathname.replace(/^\/featurable\/widgets\//, ""));
+  if (id !== FEATURABLE.widgetId && id !== FEATURABLE.exampleWidgetId) {
+    res.writeHead(404, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ success: false, message: "Not found" }));
+  }
+  const day = 86_400_000;
+  const review = (n: number, name: string, rating: number, text: string, avatarUrl: string | null) => ({
+    id: `r${n}`,
+    platform: "google",
+    author: { name, avatarUrl, profileUrl: null },
+    title: null,
+    text,
+    originalText: null,
+    languageCode: "en",
+    rating: { value: rating, max: 5 },
+    publishedAt: new Date(Date.now() - n * 9 * day).toISOString(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    lastSyncedAt: null,
+    metadata: {},
+    url: null,
+  });
+  return sendJson(res, {
+    success: true,
+    widget: {
+      uuid: id,
+      isExampleReviews: id === FEATURABLE.exampleWidgetId,
+      reviews: [
+        review(1, FEATURABLE.reviewer, 5, "Smooth airport pickup and a very polite driver.", `http://localhost:${HTTP_PORT}/featurable/avatar.png`),
+        review(2, "Arjun Mehta", 4, "Clean Innova, good value for our Darjeeling trip.", null),
+        review(3, "Rating Only", 5, "", null),
+      ],
+      gbpLocationUuid: "loc",
+      gbpLocationSummary: { reviewsCount: 3, rating: 4.7, writeAReviewUri: "https://search.google.com/local/writereview?placeid=e2e" },
+      showBranding: false,
+    },
+  });
 }
