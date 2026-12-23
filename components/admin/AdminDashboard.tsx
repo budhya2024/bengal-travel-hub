@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import AdminReviewsSettings from "@/components/admin/AdminReviewsSettings";
+import PolicyTextEditor from "@/components/admin/PolicyTextEditor";
 import { CarBrandIcon } from "@/components/shared/Icons";
 import {
   adminLogout,
@@ -151,6 +152,26 @@ export default function AdminDashboard() {
     setToast(msg);
     setTimeout(() => setToast(null), 2400);
   };
+
+  /** Current data with one policy changed and its "Last Updated" month refreshed. */
+  const withPolicy = (patch: {
+    sections?: SiteData["policies"]["privacy"];
+    page?: Partial<SiteData["policies"]["pages"]["privacy"]>;
+  }): SiteData => ({
+    ...data,
+    policies: {
+      ...data.policies,
+      [policyTab]: patch.sections ?? data.policies[policyTab],
+      pages: {
+        ...data.policies.pages,
+        [policyTab]: {
+          ...data.policies.pages[policyTab],
+          ...patch.page,
+          updatedAt: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        },
+      },
+    },
+  });
 
   const saveAndNotify = (next: SiteData, msg = "Changes saved") => {
     setData(next);
@@ -2131,10 +2152,29 @@ export default function AdminDashboard() {
                 ))}
               </div>
 
+              <div className={`space-y-3 rounded-[4px] border p-4 ${surface}`}>
+                <input
+                  className={inputCls}
+                  aria-label="Page heading"
+                  value={data.policies.pages[policyTab].title}
+                  onChange={(e) => setData(withPolicy({ page: { title: e.target.value } }))}
+                />
+                <textarea
+                  rows={2}
+                  className={inputCls}
+                  aria-label="Page intro"
+                  value={data.policies.pages[policyTab].description}
+                  onChange={(e) => setData(withPolicy({ page: { description: e.target.value } }))}
+                />
+                <p className={`text-xs ${mutedText}`}>
+                  Last updated: {data.policies.pages[policyTab].updatedAt}. The email and phone on this page come from Contact Us.
+                </p>
+              </div>
+
               <div className="space-y-4">
                 {data.policies[policyTab].map((section, idx) => (
                   <div
-                    key={section.id}
+                    key={`${policyTab}-${section.id}`}
                     className={`space-y-3 rounded-[4px] border p-4 ${surface}`}
                   >
                     <div className="flex items-center justify-between">
@@ -2149,15 +2189,9 @@ export default function AdminDashboard() {
                             message: `Remove "${section.title}" from this policy page?`,
                             onConfirm: () =>
                               saveAndNotify(
-                                {
-                                  ...data,
-                                  policies: {
-                                    ...data.policies,
-                                    [policyTab]: data.policies[policyTab].filter(
-                                      (_, i) => i !== idx
-                                    ),
-                                  },
-                                },
+                                withPolicy({
+                                  sections: data.policies[policyTab].filter((_, i) => i !== idx),
+                                }),
                                 "Removed section"
                               ),
                           })
@@ -2174,23 +2208,17 @@ export default function AdminDashboard() {
                       onChange={(e) => {
                         const list = [...data.policies[policyTab]];
                         list[idx] = { ...section, title: e.target.value };
-                        setData({
-                          ...data,
-                          policies: { ...data.policies, [policyTab]: list },
-                        });
+                        setData(withPolicy({ sections: list }));
                       }}
                     />
-                    <textarea
-                      rows={2}
+                    <PolicyTextEditor
                       className={inputCls}
+                      label={`Description of section ${idx + 1}`}
                       value={section.description}
-                      onChange={(e) => {
+                      onChange={(description) => {
                         const list = [...data.policies[policyTab]];
-                        list[idx] = { ...section, description: e.target.value };
-                        setData({
-                          ...data,
-                          policies: { ...data.policies, [policyTab]: list },
-                        });
+                        list[idx] = { ...section, description };
+                        setData(withPolicy({ sections: list }));
                       }}
                     />
                   </div>
@@ -2201,20 +2229,16 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() =>
                   saveAndNotify(
-                    {
-                      ...data,
-                      policies: {
-                        ...data.policies,
-                        [policyTab]: [
-                          ...data.policies[policyTab],
-                          {
-                            id: `policy-${Date.now()}`,
-                            title: "New Section",
-                            description: "Describe this part of the policy.",
-                          },
-                        ],
-                      },
-                    },
+                    withPolicy({
+                      sections: [
+                        ...data.policies[policyTab],
+                        {
+                          id: `policy-${Date.now()}`,
+                          title: "New Section",
+                          description: "Describe this part of the policy.",
+                        },
+                      ],
+                    }),
                     "Added section"
                   )
                 }

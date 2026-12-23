@@ -58,7 +58,17 @@ export interface DynamicContactData {
   mapQuery: string;
 }
 
+export type PolicyKey = "privacy" | "terms" | "payment";
+
+/** Heading, intro line and "Last Updated" text of one policy page. */
+export interface PolicyPageText {
+  title: string;
+  description: string;
+  updatedAt: string;
+}
+
 export interface DynamicPoliciesData {
+  pages: Record<PolicyKey, PolicyPageText>;
   privacy: PolicySection[];
   terms: PolicySection[];
   payment: PolicySection[];
@@ -350,6 +360,26 @@ export const DEFAULT_SITE_DATA: SiteData = {
     mapQuery: "Sector V, Salt Lake, Kolkata 700091, West Bengal",
   },
   policies: {
+    pages: {
+      privacy: {
+        title: "Privacy Policy",
+        description:
+          "How Bengal Traveller Hub safeguards your personal contact and itinerary details across every enquiry and journey.",
+        updatedAt: "December 2026",
+      },
+      terms: {
+        title: "Terms & Conditions",
+        description:
+          "Straightforward operating guidelines that keep every city transfer, coastal drive, and hill road trip smooth and predictable.",
+        updatedAt: "December 2026",
+      },
+      payment: {
+        title: "Payment Policy",
+        description:
+          "Transparent enquiry-first confirmation with straightforward settlement and modification guidelines handled directly by our Kolkata desk.",
+        updatedAt: "December 2026",
+      },
+    },
     privacy: [
       {
         id: "information-collected",

@@ -2,19 +2,23 @@ import Link from "next/link";
 import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
 import { ArrowRightIcon, MailIcon, PhoneIcon } from "@/components/shared/Icons";
+import { parseBlocks } from "@/lib/richText";
+import type { DynamicContactData, PolicyPageText } from "@/lib/siteData";
+import { toTelHref } from "@/lib/validation";
 
 export interface PolicySection {
   id: string;
   title: string;
   description: string;
+  /** Older data only; folded into `description` when content is loaded. */
   points?: string[];
 }
 
 interface PolicyPageLayoutProps {
   breadcrumbLabel: string;
   tagline: string;
-  title: string;
-  description: string;
+  page: PolicyPageText;
+  contact: DynamicContactData;
   sections: PolicySection[];
   deskTagline: string;
   deskHeading: string;
@@ -24,8 +28,8 @@ interface PolicyPageLayoutProps {
 export default function PolicyPageLayout({
   breadcrumbLabel,
   tagline,
-  title,
-  description,
+  page,
+  contact,
   sections,
   deskTagline,
   deskHeading,
@@ -54,10 +58,10 @@ export default function PolicyPageLayout({
 
             <div className="mt-4 max-w-3xl">
               <p className="section-tagline">{tagline}</p>
-              <h1 className="page-heading">{title}</h1>
-              <p className="section-description mt-3">{description}</p>
+              <h1 className="page-heading">{page.title}</h1>
+              <p className="section-description mt-3">{page.description}</p>
               <p className="mt-3 text-xs font-medium text-slate-500">
-                Last Updated: December 2026 · Kolkata Desk
+                Last Updated: {page.updatedAt} · Kolkata Desk
               </p>
             </div>
           </div>
@@ -75,23 +79,35 @@ export default function PolicyPageLayout({
                 <h2 className="text-lg font-bold tracking-tight text-neutral-950 sm:text-xl">
                   {section.title}
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-                  {section.description}
-                </p>
-
-                {section.points && section.points.length > 0 && (
-                  <ul className="mt-4 space-y-2 rounded-sm bg-slate-50 p-4">
-                    {section.points.map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
-                      >
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {parseBlocks(section.description).map((block, i) => {
+                  if (block.type === "p") {
+                    return (
+                      <p key={i} className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+                        {block.items[0]}
+                      </p>
+                    );
+                  }
+                  const List = block.type;
+                  return (
+                    <List
+                      key={i}
+                      className={`mt-4 space-y-2 rounded-sm bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 ${
+                        List === "ol" ? "list-decimal pl-9 marker:font-semibold marker:text-amber-600" : ""
+                      }`}
+                    >
+                      {block.items.map((item, j) =>
+                        List === "ol" ? (
+                          <li key={j}>{item}</li>
+                        ) : (
+                          <li key={j} className="flex items-start gap-2.5">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                            <span>{item}</span>
+                          </li>
+                        )
+                      )}
+                    </List>
+                  );
+                })}
               </article>
             ))}
 
@@ -104,18 +120,18 @@ export default function PolicyPageLayout({
                 </h2>
                 <div className="mt-2 flex flex-wrap gap-4 text-xs font-medium text-slate-600">
                   <a
-                    href="mailto:bookings@bengaltravellerhub.com"
+                    href={`mailto:${contact.email}`}
                     className="inline-flex items-center gap-1.5 transition-colors hover:text-amber-600"
                   >
                     <MailIcon className="h-3.5 w-3.5 text-amber-600" />
-                    bookings@bengaltravellerhub.com
+                    {contact.email}
                   </a>
                   <a
-                    href="tel:+919830045678"
+                    href={toTelHref(contact.phone)}
                     className="inline-flex items-center gap-1.5 transition-colors hover:text-amber-600"
                   >
                     <PhoneIcon className="h-3.5 w-3.5 text-amber-600" />
-                    +91 98300 45678
+                    {contact.phone}
                   </a>
                 </div>
               </div>

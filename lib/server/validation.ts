@@ -80,10 +80,12 @@ const uniqueBy = <T>(key: (item: T) => string, label: string) => (list: T[], ctx
   }
 };
 
+const policyPage = z.object({ title: text(200), description: text(1000), updatedAt: text(40) });
+
 const policySection = z.object({
   id: requiredText(120),
   title: text(300),
-  description: text(5000),
+  description: text(20000),
   points: z.array(text(2000)).max(50).optional(),
 });
 
@@ -125,6 +127,7 @@ export const contentSchemas = {
     mapQuery: text(300),
   }),
   policies: z.object({
+    pages: z.object({ privacy: policyPage, terms: policyPage, payment: policyPage }),
     privacy: z.array(policySection).max(50),
     terms: z.array(policySection).max(50),
     payment: z.array(policySection).max(50),

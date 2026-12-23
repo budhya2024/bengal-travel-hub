@@ -292,7 +292,7 @@ test.describe("admin content editing → public site", () => {
     await gotoDashboard(page);
     await openTab(page, "Policy Pages");
     const marker = `Updated clause ${uid()}`;
-    const editable = page.locator("main textarea, main [contenteditable]").first();
+    const editable = page.locator("main [contenteditable]").first();
     await editable.click();
     await editable.press("ControlOrMeta+End");
     await editable.pressSequentially(` ${marker}`);
@@ -320,6 +320,38 @@ test.describe("admin content editing → public site", () => {
     await waitForSaves(page);
     await site.reload();
     await expect(site.getByRole("heading", { name: title })).toHaveCount(0);
+  });
+
+  test("Policy pages: bullets and numbers are editable, and the heading and contact details come from the database", async ({ page }) => {
+    await gotoDashboard(page);
+    await openTab(page, "Policy Pages");
+    const box = page.getByRole("textbox", { name: "Description of section 1" });
+    await expect(box.locator("li")).toHaveCount(DEFAULT_SITE_DATA.policies.privacy[0].points!.length);
+
+    await box.fill("Plain intro");
+    await box.press("End");
+    await box.press("Enter");
+    await page.getByRole("button", { name: "Bulleted list" }).first().click();
+    await box.pressSequentially("First bullet");
+    await box.press("Enter");
+    await box.pressSequentially("Second <b>bullet</b>");
+    await page.getByRole("textbox", { name: "Page heading" }).fill("Our Privacy Promise");
+    await page.getByRole("textbox", { name: "Description of section 2" }).fill("Step one");
+    await page.getByRole("button", { name: "Numbered list" }).nth(1).click();
+    await waitForSaves(page);
+
+    const site = await page.context().newPage();
+    await site.goto("/privacy-policy");
+    const first = site.locator("article").nth(0);
+    await expect(first.locator("p")).toHaveText(["Plain intro"]);
+    await expect(first.locator("ul li")).toHaveText(["First bullet", "Second <b>bullet</b>"]);
+    await expect(site.locator("article").nth(1).locator("ol li")).toHaveText(["Step one"]);
+    await expect(site.getByRole("heading", { level: 1 })).toHaveText("Our Privacy Promise");
+    await expect(site.locator("main")).toContainText(DEFAULT_SITE_DATA.contact.email);
+
+    await page.reload();
+    await openTab(page, "Policy Pages");
+    await expect(box.locator("li")).toHaveText(["First bullet", "Second <b>bullet</b>"]);
   });
 
   test("Settings › Reset Defaults restores content but keeps leads", async ({ page, admin, request }) => {

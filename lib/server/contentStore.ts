@@ -11,6 +11,7 @@ import {
   type DynamicPoliciesData,
   type SiteContent,
 } from "@/lib/siteData";
+import { withPointsInText } from "@/lib/richText";
 
 /*
  * Pure data-access layer for admin-editable content. It has no Next.js
@@ -88,7 +89,16 @@ export async function loadContent(db: Database): Promise<SiteContent> {
     // Merge with defaults so newly added fields always have a value.
     about: { ...DEFAULT_SITE_DATA.about, ...(about ?? {}) },
     contact: { ...DEFAULT_SITE_DATA.contact, ...(contact ?? {}) },
-    policies: { ...DEFAULT_SITE_DATA.policies, ...(policies ?? {}) },
+    policies: normalisePolicies({ ...DEFAULT_SITE_DATA.policies, ...(policies ?? {}) }),
+  };
+}
+
+function normalisePolicies(p: DynamicPoliciesData): DynamicPoliciesData {
+  return {
+    pages: p.pages,
+    privacy: p.privacy.map(withPointsInText),
+    terms: p.terms.map(withPointsInText),
+    payment: p.payment.map(withPointsInText),
   };
 }
 
@@ -223,7 +233,7 @@ export function defaultContent(): SiteContent {
     faqs: d.faqs,
     about: d.about,
     contact: d.contact,
-    policies: d.policies,
+    policies: normalisePolicies(d.policies),
   };
 }
 
