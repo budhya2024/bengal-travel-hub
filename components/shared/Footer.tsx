@@ -86,17 +86,12 @@ const SOCIAL_LINKS = [
   },
 ];
 
-const POPULAR_VEHICLES = [
-  { slug: "toyota-innova-crysta", label: "Toyota Innova Crysta (7 Seater)" },
-  { slug: "honda-city", label: "Honda City (5 Seater)" },
-  { slug: "mg-zs-ev", label: "MG ZS EV (Electric SUV)" },
-  { slug: "toyota-fortuner", label: "Toyota Fortuner (7 Seater)" },
-];
-
 export default function Footer() {
   const [{ contact, cars }] = useSiteData();
-  // Only link to cars that are live (an admin may hide, rename or delete them).
-  const liveCarSlugs = new Set(cars.filter((car) => car.isActive !== false).map((car) => car.slug));
+  // Up to four cars marked Popular in admin; with none marked, the first four live cars.
+  const liveCars = cars.filter((car) => car.isActive !== false);
+  const marked = liveCars.filter((car) => car.isPopular);
+  const popularCars = (marked.length > 0 ? marked : liveCars).slice(0, 4);
   return (
     <footer className="mt-auto border-t border-neutral-800/20 bg-neutral-950 text-zinc-200">
       <div className="container py-12 sm:py-14">
@@ -197,13 +192,13 @@ export default function Footer() {
               Popular Vehicles
             </h3>
             <ul className="mt-3.5 space-y-2.5 text-sm text-zinc-300">
-              {POPULAR_VEHICLES.filter((item) => liveCarSlugs.has(item.slug)).map((item) => (
-                <li key={item.slug}>
+              {popularCars.map((car) => (
+                <li key={car.slug}>
                   <Link
-                    href={`/cars/${item.slug}`}
+                    href={`/cars/${car.slug}`}
                     className="transition-colors hover:text-white"
                   >
-                    {item.label}
+                    {car.name} ({car.seatingCapacity})
                   </Link>
                 </li>
               ))}

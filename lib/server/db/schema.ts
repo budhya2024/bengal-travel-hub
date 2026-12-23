@@ -39,6 +39,7 @@ export const cars = pgTable(
     description: text("description").notNull().default(""),
     images: jsonb("images").$type<CarImage[]>().notNull().default([]),
     isActive: boolean("is_active").notNull().default(true),
+    isPopular: boolean("is_popular").notNull().default(false),
     ...timestamps,
   },
   (t) => [uniqueIndex("cars_slug_idx").on(t.slug)]

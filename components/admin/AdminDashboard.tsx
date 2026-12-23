@@ -1063,7 +1063,7 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className={`text-sm ${mutedText}`}>
-                  Manage fleet vehicles shown on Home and Car Details pages.
+                  Manage fleet vehicles shown on Home and Car Details pages. The footer lists up to four Popular cars.
                 </p>
                 <Link
                   href="/admin/cars/new"
@@ -1091,6 +1091,7 @@ export default function AdminDashboard() {
                         <th className="px-4 py-3 font-semibold">Fuel</th>
                         <th className="px-4 py-3 font-semibold">Transmission</th>
                         <th className="px-4 py-3 font-semibold">Status</th>
+                        <th className="px-4 py-3 font-semibold">Popular</th>
                         <th className="px-4 py-3 text-right font-semibold">
                           Actions
                         </th>
@@ -1155,6 +1156,26 @@ export default function AdminDashboard() {
                                     isCarActive
                                       ? "Car hidden from website"
                                       : "Car is live on website"
+                                  )
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              {renderStatusToggle(
+                                car.isPopular === true,
+                                car.isPopular ? "Popular" : "Off",
+                                () =>
+                                  saveAndNotify(
+                                    {
+                                      ...data,
+                                      cars: data.cars.map((c, i) =>
+                                        i === index
+                                          ? { ...c, isPopular: !car.isPopular }
+                                          : c
+                                      ),
+                                    },
+                                    car.isPopular
+                                      ? "Removed from popular vehicles"
+                                      : "Marked as popular"
                                   )
                               )}
                             </td>
@@ -2116,6 +2137,37 @@ export default function AdminDashboard() {
                     key={section.id}
                     className={`space-y-3 rounded-[4px] border p-4 ${surface}`}
                   >
+                    <div className="flex items-center justify-between">
+                      <span className={`text-xs font-semibold ${mutedText}`}>
+                        Section #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDialog({
+                            title: "Delete Section",
+                            message: `Remove "${section.title}" from this policy page?`,
+                            onConfirm: () =>
+                              saveAndNotify(
+                                {
+                                  ...data,
+                                  policies: {
+                                    ...data.policies,
+                                    [policyTab]: data.policies[policyTab].filter(
+                                      (_, i) => i !== idx
+                                    ),
+                                  },
+                                },
+                                "Removed section"
+                              ),
+                          })
+                        }
+                        className="rounded-[4px] p-1 text-amber-600 hover:bg-red-500/10 cursor-pointer"
+                        aria-label={`Delete section ${idx + 1}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                     <input
                       className={inputCls}
                       value={section.title}
@@ -2144,6 +2196,33 @@ export default function AdminDashboard() {
                   </div>
                 ))}
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  saveAndNotify(
+                    {
+                      ...data,
+                      policies: {
+                        ...data.policies,
+                        [policyTab]: [
+                          ...data.policies[policyTab],
+                          {
+                            id: `policy-${Date.now()}`,
+                            title: "New Section",
+                            description: "Describe this part of the policy.",
+                          },
+                        ],
+                      },
+                    },
+                    "Added section"
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Section</span>
+              </button>
             </div>
           )}
 

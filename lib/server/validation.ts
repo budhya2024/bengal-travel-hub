@@ -48,6 +48,7 @@ export const carSchema = z.object({
   description: text(5000),
   images: z.array(z.object({ src: imageSrc, alt: text(300), label: text(100) })).max(20),
   isActive: z.boolean().optional(),
+  isPopular: z.boolean().optional(),
 });
 
 export const blogPostSchema = z.object({

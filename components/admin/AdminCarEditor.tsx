@@ -30,11 +30,9 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
 
   const [name, setName] = useState(existingCar?.name ?? "");
   const [carSlug, setCarSlug] = useState(existingCar?.slug ?? "");
-  const [subtitle, setSubtitle] = useState(
-    existingCar?.subtitle ?? "5 Seater · Sedan"
-  );
+  const [subtitle, setSubtitle] = useState(existingCar?.subtitle ?? "");
   const [seatingCapacity, setSeatingCapacity] = useState(
-    existingCar?.seatingCapacity ?? "5 Seater"
+    existingCar?.seatingCapacity ?? ""
   );
   const [fuelType, setFuelType] = useState<FuelType>(
     existingCar?.fuelType ?? "Petrol"
@@ -46,36 +44,17 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
     existingCar?.description ?? ""
   );
   const [keyFeaturesInput, setKeyFeaturesInput] = useState(
-    (existingCar?.keyFeatures ?? ["AC", "GPS", "Bluetooth"]).join(", ")
+    existingCar?.keyFeatures.join(", ") ?? ""
   );
   const [allFeaturesInput, setAllFeaturesInput] = useState(
-    (
-      existingCar?.allFeatures ?? [
-        "Air Conditioning",
-        "GPS Navigation",
-        "Bluetooth Audio",
-      ]
-    ).join(", ")
+    existingCar?.allFeatures.join(", ") ?? ""
   );
   const [carImages, setCarImages] = useState<CarImage[]>(
     existingCar?.images ?? []
   );
   const [whyChooseItems, setWhyChooseItems] = useState<
     { title: string; description: string }[]
-  >(
-    existingCar?.whyChoose ?? [
-      {
-        title: `${existingCar?.seatingCapacity ?? "5 Seater"} Cabin Space`,
-        description:
-          "Comfortable seating and practical luggage room for family trips and outstation drives.",
-      },
-      {
-        title: `${existingCar?.transmission ?? "Manual"} Handling`,
-        description:
-          "Smooth, dependable drive quality across Kolkata city roads and Bengal hill routes.",
-      },
-    ]
-  );
+  >(existingCar?.whyChoose ?? []);
   const [savedToast, setSavedToast] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(0);
@@ -135,17 +114,12 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
       slug: cleanSlug,
       name: name.trim(),
       subtitle: subtitle.trim() || `${seatingCapacity} · Car`,
-      seatingCapacity: seatingCapacity.trim() || "5 Seater",
+      seatingCapacity: seatingCapacity.trim(),
       fuelType,
       transmission,
-      description:
-        description.trim() ||
-        "Clean, comfortable vehicle ready for city and outstation journeys across Bengal.",
-      keyFeatures: keyFeatures.length > 0 ? keyFeatures : ["AC", "GPS"],
-      allFeatures:
-        allFeatures.length > 0
-          ? allFeatures
-          : ["Air Conditioning", "GPS Navigation"],
+      description: description.trim(),
+      keyFeatures,
+      allFeatures,
       whyChoose: whyChooseItems.filter(
         (item) => item.title.trim() || item.description.trim()
       ),
@@ -168,7 +142,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
       !isNew && existingIndex !== -1
         ? data.cars.map((c, i) =>
             i === existingIndex
-              ? { ...updatedCar, isActive: c.isActive ?? true }
+              ? { ...updatedCar, isActive: c.isActive ?? true, isPopular: c.isPopular ?? false }
               : c
           )
         : [...data.cars, { ...updatedCar, isActive: true }];
@@ -285,6 +259,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                 </label>
                 <input
                   className={inputCls}
+                  placeholder="e.g. 7 Seater · MPV"
                   value={subtitle}
                   maxLength={160}
                   onChange={(e) => setSubtitle(e.target.value)}
@@ -292,9 +267,11 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               </div>
               <div>
                 <label className={`mb-1 block text-xs font-semibold ${mutedText}`}>
-                  Seating
+                  Seating *
                 </label>
                 <input
+                  required
+                  placeholder="e.g. 7 Seater"
                   className={inputCls}
                   value={seatingCapacity}
                   maxLength={40}
@@ -352,6 +329,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               </label>
               <input
                 className={inputCls}
+                placeholder="e.g. AC, GPS, Bluetooth"
                 value={keyFeaturesInput}
                 onChange={(e) => setKeyFeaturesInput(e.target.value)}
               />
@@ -364,6 +342,7 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
               <textarea
                 rows={2}
                 className={inputCls}
+                placeholder="e.g. Air Conditioning, GPS Navigation"
                 value={allFeaturesInput}
                 onChange={(e) => setAllFeaturesInput(e.target.value)}
               />

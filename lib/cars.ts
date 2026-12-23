@@ -21,6 +21,8 @@ export interface Car {
   images: CarImage[];
   /** Inactive cars stay in admin but are hidden from the public site. */
   isActive?: boolean;
+  /** Listed under "Popular Vehicles" in the footer. */
+  isPopular?: boolean;
 }
 
 export const CARS: Car[] = [

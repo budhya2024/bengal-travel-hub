@@ -63,9 +63,9 @@ test.describe("admin content editing → public site", () => {
     await gotoDashboard(page);
     await openTab(page, "Add Car");
     const row = page.locator("tr", { hasText: car.name });
-    await row.getByRole("switch").click();
+    await row.getByRole("switch").first().click();
     await expect(page.getByText("Car hidden from website")).toBeVisible();
-    await expect(row.getByRole("switch")).toHaveAttribute("aria-checked", "false");
+    await expect(row.getByRole("switch").first()).toHaveAttribute("aria-checked", "false");
     await waitForSaves(page);
 
     const site = await page.context().newPage();
@@ -74,12 +74,39 @@ test.describe("admin content editing → public site", () => {
 
     await page.reload(); // state comes back from the database
     await openTab(page, "Add Car");
-    await expect(page.locator("tr", { hasText: car.name }).getByRole("switch")).toHaveAttribute("aria-checked", "false");
-    await page.locator("tr", { hasText: car.name }).getByRole("switch").click();
+    await expect(page.locator("tr", { hasText: car.name }).getByRole("switch").first()).toHaveAttribute("aria-checked", "false");
+    await page.locator("tr", { hasText: car.name }).getByRole("switch").first().click();
     await expect(page.getByText("Car is live on website")).toBeVisible();
     await waitForSaves(page);
     await site.reload();
     await expect(site.locator(`a[href="/cars/${car.slug}"]`).first()).toBeAttached();
+  });
+
+  test("Add Car › Popular: the footer lists marked cars and keeps the mark after an edit", async ({ page }) => {
+    const car = DEFAULT_SITE_DATA.cars[5];
+    await gotoDashboard(page);
+    await openTab(page, "Add Car");
+    const toggle = page.locator("tr", { hasText: car.name }).getByRole("switch").nth(1);
+    await toggle.click();
+    await expect(page.getByText("Marked as popular")).toBeVisible();
+    await waitForSaves(page);
+
+    const site = await page.context().newPage();
+    const links = site.locator('footer a[href^="/cars/"]');
+    await site.goto("/about");
+    await expect(links).toHaveCount(1);
+    await expect(links).toContainText(car.name);
+
+    await page.goto(`/admin/cars/${car.slug}`);
+    await page.getByRole("button", { name: "Save Car Changes" }).click();
+    await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
+    await openTab(page, "Add Car");
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+
+    await toggle.click();
+    await waitForSaves(page);
+    await site.reload();
+    await expect(links).toHaveCount(4);
   });
 
   test("Add Car › editor: create with an uploaded photo (R2), book it, then delete it", async ({ page, request }) => {
@@ -89,6 +116,7 @@ test.describe("admin content editing → public site", () => {
     await page.goto("/admin/cars/new");
     await page.getByPlaceholder("e.g. Toyota Innova Crysta").fill(name);
     await page.getByPlaceholder("toyota-innova-crysta").fill(slug);
+    await page.getByPlaceholder("e.g. 7 Seater", { exact: true }).fill("7 Seater");
     await page.getByPlaceholder("Describe comfort, cabin space, and ideal routes...").fill("Spacious test vehicle.");
     await page.locator('input[type="file"]').setInputFiles({ name: "Front View.jpg", mimeType: "image/jpeg", buffer: CAR_IMAGE });
     await expect(page.getByText(/Uploading 1 image/)).toBeHidden({ timeout: 15_000 });
@@ -140,10 +168,19 @@ test.describe("admin content editing → public site", () => {
     expect(errors).toEqual([]);
   });
 
+  test("Add Car › editor: a new car form starts empty", async ({ page }) => {
+    await page.goto("/admin/cars/new");
+    for (const hint of ["e.g. 7 Seater", "e.g. 7 Seater · MPV", "e.g. AC, GPS, Bluetooth", "e.g. Air Conditioning, GPS Navigation"]) {
+      await expect(page.getByPlaceholder(hint, { exact: true })).toHaveValue("");
+    }
+    await expect(page.getByPlaceholder("Reason Title")).toHaveCount(0);
+  });
+
   test("Add Car › editor: duplicate slug is refused with a message", async ({ page }) => {
     await page.goto("/admin/cars/new");
     await page.getByPlaceholder("e.g. Toyota Innova Crysta").fill("Clone");
     await page.getByPlaceholder("toyota-innova-crysta").fill(DEFAULT_SITE_DATA.cars[0].slug);
+    await page.getByPlaceholder("e.g. 7 Seater", { exact: true }).fill("7 Seater");
     await page.getByRole("button", { name: "Add Car to Fleet" }).click();
     await expect(page.getByText(`The URL slug "${DEFAULT_SITE_DATA.cars[0].slug}" is already in use. Please choose another.`)).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/cars\/new$/);
@@ -154,6 +191,7 @@ test.describe("admin content editing → public site", () => {
     await expect(page.getByText("Car Images (0)")).toBeVisible();
     await page.getByPlaceholder("e.g. Toyota Innova Crysta").fill("No Photo Car");
     await page.getByPlaceholder("toyota-innova-crysta").fill(`no-photo-${uid()}`);
+    await page.getByPlaceholder("e.g. 7 Seater", { exact: true }).fill("7 Seater");
     await page.getByRole("button", { name: "Add Car to Fleet" }).click();
     await expect(page.getByText("Please upload at least one car image.")).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/cars\/new$/);
@@ -163,8 +201,9 @@ test.describe("admin content editing → public site", () => {
     await page.goto("/admin/cars/new");
     await page.getByPlaceholder("e.g. Toyota Innova Crysta").fill("Too Long Features");
     await page.getByPlaceholder("toyota-innova-crysta").fill(`too-long-${uid()}`);
+    await page.getByPlaceholder("e.g. 7 Seater", { exact: true }).fill("7 Seater");
     // Fields with a single limit can't take too much text…
-    const seating = fieldByLabel(page, "Seating");
+    const seating = page.getByPlaceholder("e.g. 7 Seater", { exact: true });
     await seating.fill("x".repeat(60));
     await expect(seating).toHaveValue("x".repeat(40));
     // …but each comma-separated feature is checked by the server.
@@ -222,8 +261,8 @@ test.describe("admin content editing → public site", () => {
     // Publish from the list toggle.
     await openTab(page, "Blog Posts");
     const row = page.locator("tr", { hasText: title });
-    await expect(row.getByRole("switch")).toHaveAttribute("aria-checked", "false");
-    await row.getByRole("switch").click();
+    await expect(row.getByRole("switch").first()).toHaveAttribute("aria-checked", "false");
+    await row.getByRole("switch").first().click();
     await waitForSaves(page);
 
     await site.goto("/blog");
@@ -261,6 +300,26 @@ test.describe("admin content editing → public site", () => {
     const site = await page.context().newPage();
     await site.goto("/privacy-policy");
     await expect(site.locator("body")).toContainText(marker);
+  });
+
+  test("Policy pages: add a section, then delete it", async ({ page }) => {
+    await gotoDashboard(page);
+    await openTab(page, "Policy Pages");
+    const count = DEFAULT_SITE_DATA.policies.privacy.length;
+    const title = `New clause ${uid()}`;
+    await page.getByRole("button", { name: "Add Section" }).click();
+    await page.locator('main input[value="New Section"]').fill(title);
+    await waitForSaves(page);
+    const site = await page.context().newPage();
+    await site.goto("/privacy-policy");
+    await expect(site.getByRole("heading", { name: title })).toBeVisible();
+
+    await page.getByRole("button", { name: `Delete section ${count + 1}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText("Removed section")).toBeVisible();
+    await waitForSaves(page);
+    await site.reload();
+    await expect(site.getByRole("heading", { name: title })).toHaveCount(0);
   });
 
   test("Settings › Reset Defaults restores content but keeps leads", async ({ page, admin, request }) => {

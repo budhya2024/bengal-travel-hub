@@ -37,6 +37,7 @@ function rowToCar(row: typeof t.cars.$inferSelect): Car {
     description: row.description,
     images: row.images,
     isActive: row.isActive,
+    isPopular: row.isPopular,
   };
 }
 
@@ -129,6 +130,7 @@ export async function writeSection<S extends ContentSection>(
           description: car.description,
           images: car.images,
           isActive: car.isActive ?? true,
+          isPopular: car.isPopular ?? false,
         };
         await tx.insert(t.cars).values(row).onConflictDoUpdate({ target: t.cars.slug, set: row });
       }
@@ -212,7 +214,7 @@ export async function writeSection<S extends ContentSection>(
 export function defaultContent(): SiteContent {
   const d = DEFAULT_SITE_DATA;
   return {
-    cars: d.cars.map((c) => ({ ...c, isActive: c.isActive ?? true })),
+    cars: d.cars.map((c) => ({ ...c, isActive: c.isActive ?? true, isPopular: c.isPopular ?? false })),
     blogPosts: d.blogPosts.map((p) => ({ ...p, status: p.status ?? "Published" })),
     services: d.services,
     processSteps: d.processSteps,
