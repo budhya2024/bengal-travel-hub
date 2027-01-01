@@ -48,6 +48,7 @@ export const carSchema = z.object({
   description: text(5000),
   images: z.array(z.object({ src: imageSrc, alt: text(300), label: text(100) })).max(20),
   isActive: z.boolean().optional(),
+  isPopular: z.boolean().optional(),
 });
 
 export const blogPostSchema = z.object({
@@ -79,10 +80,12 @@ const uniqueBy = <T>(key: (item: T) => string, label: string) => (list: T[], ctx
   }
 };
 
+const policyPage = z.object({ title: text(200), description: text(1000), updatedAt: text(40) });
+
 const policySection = z.object({
   id: requiredText(120),
   title: text(300),
-  description: text(5000),
+  description: text(20000),
   points: z.array(text(2000)).max(50).optional(),
 });
 
@@ -124,6 +127,7 @@ export const contentSchemas = {
     mapQuery: text(300),
   }),
   policies: z.object({
+    pages: z.object({ privacy: policyPage, terms: policyPage, payment: policyPage }),
     privacy: z.array(policySection).max(50),
     terms: z.array(policySection).max(50),
     payment: z.array(policySection).max(50),
@@ -181,6 +185,22 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address")),
+});
+
+const resetToken = z.string().trim().min(20, "This reset link is invalid.").max(200, "This reset link is invalid.");
+
+/** Without a password: only checks that the link still works. */
+export const resetPasswordSchema = z.object({
+  token: resetToken,
+  password: z
+    .string()
+    .min(MIN_PASSWORD_LENGTH, `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+    .max(200)
+    .optional(),
+});
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required").max(200),
   newPassword: z
@@ -194,6 +214,22 @@ export const leadStatusSchemas = {
   contactMessages: z.object({ status: z.enum(["New", "Replied"]) }),
   subscribers: z.object({ status: z.enum(["Subscribed", "Unsubscribed"]) }),
 } as const;
+
+/** Featurable settings: empty widgetId turns real reviews off; apiKey is optional (empty keeps the saved one). */
+export const reviewSettingsSchema = z.object({
+  widgetId: z
+    .string()
+    .trim()
+    .max(64)
+    .refine((v) => v === "" || /^[A-Za-z0-9-]{8,64}$/.test(v), "Enter the widget ID from Featurable (letters, numbers and dashes)"),
+  apiKey: z
+    .string()
+    .trim()
+    .max(256)
+    .refine((v) => v === "" || /^\S{8,256}$/.test(v), "Enter the API key from Featurable, or leave it empty")
+    .optional(),
+  removeApiKey: z.boolean().optional(),
+});
 
 export const bulkDeleteSchema = z.object({
   refs: z.array(z.string().trim().min(1).max(40)).min(1).max(5000),

@@ -1,7 +1,26 @@
 import { PenLine } from "lucide-react";
 import { StarIcon } from "@/components/shared/Icons";
+import ReviewAvatar from "@/components/shared/ReviewAvatar";
+import type { GoogleReviewsData } from "@/lib/reviews";
 
-interface GoogleReview {
+/** One card in the slider: a real Google review, or a built-in sample. */
+interface ReviewCard {
+  id: string;
+  name: string;
+  initials: string;
+  photoUrl?: string | null;
+  timeAgo: string;
+  rating: number;
+  quote: string;
+  carName?: string;
+  route?: string;
+}
+
+const WRITE_REVIEW_URL = "https://maps.app.goo.gl/ThVQuh7cLAyBLHz86?g_st=awb";
+/** Seconds per card; matches the original 38 s loop for 6 cards. */
+const SECONDS_PER_CARD = 38 / 6;
+
+interface SampleReview {
   id: string;
   name: string;
   initials: string;
@@ -11,7 +30,8 @@ interface GoogleReview {
   quote: string;
 }
 
-const GOOGLE_REVIEWS: GoogleReview[] = [
+/** Shown until real reviews are connected in Admin → Home Page → Google Reviews. */
+const SAMPLE_REVIEWS: SampleReview[] = [
   {
     id: "roy-darjeeling",
     name: "Ananya & Subhajit Roy",
@@ -97,8 +117,13 @@ function GoogleBadgeIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-export default function TestimonialsSection() {
-  const sliderItems = [...GOOGLE_REVIEWS, ...GOOGLE_REVIEWS];
+export default function TestimonialsSection({ google }: { google?: GoogleReviewsData | null }) {
+  const real = google?.reviews.length ? google : null;
+  const cards: ReviewCard[] = real
+    ? real.reviews.map((r) => ({ ...r, quote: r.text }))
+    : SAMPLE_REVIEWS.map((r) => ({ ...r, rating: 5 }));
+  const sliderItems = [...cards, ...cards];
+  const writeReviewUrl = real?.writeReviewUrl ?? WRITE_REVIEW_URL;
 
   return (
     <section
@@ -130,19 +155,24 @@ export default function TestimonialsSection() {
             className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#F8FAFC] to-transparent sm:w-12"
           />
 
-          <div className="flex w-max gap-5 py-1 animate-reviews-marquee hover:[animation-play-state:paused]">
+          <div
+            className="flex w-max gap-5 py-1 animate-reviews-marquee hover:[animation-play-state:paused]"
+            style={{ animationDuration: `${Math.round(cards.length * SECONDS_PER_CARD)}s` }}
+          >
             {sliderItems.map((review, index) => (
               <article
                 key={`${review.id}-${index}`}
-                aria-hidden={index >= GOOGLE_REVIEWS.length}
+                aria-hidden={index >= cards.length}
                 className="flex w-[310px] shrink-0 flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] sm:w-[350px]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-xs font-semibold text-white">
-                        {review.initials}
-                      </span>
+                      <ReviewAvatar
+                        photoUrl={review.photoUrl}
+                        initials={review.initials}
+                        name={review.name}
+                      />
                       <div>
                         <p className="text-sm font-semibold text-neutral-950">
                           {review.name}
@@ -155,9 +185,16 @@ export default function TestimonialsSection() {
                     <GoogleBadgeIcon className="h-4 w-4 shrink-0" />
                   </div>
 
-                  <div className="mt-3 flex items-center gap-0.5 text-[#FBBC05]">
+                  <div
+                    className="mt-3 flex items-center gap-0.5 text-[#FBBC05]"
+                    role="img"
+                    aria-label={`Rated ${review.rating} out of 5`}
+                  >
                     {Array.from({ length: 5 }).map((_, starIdx) => (
-                      <StarIcon key={starIdx} className="h-3.5 w-3.5" />
+                      <StarIcon
+                        key={starIdx}
+                        className={`h-3.5 w-3.5 ${starIdx < review.rating ? "" : "text-slate-200"}`}
+                      />
                     ))}
                   </div>
 
@@ -166,11 +203,13 @@ export default function TestimonialsSection() {
                   </p>
                 </div>
 
-                <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-medium text-neutral-950">
-                  {review.carName}{" "}
-                  <span className="text-slate-400">·</span>{" "}
-                  <span className="text-amber-600">{review.route}</span>
-                </p>
+                {review.carName && (
+                  <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-medium text-neutral-950">
+                    {review.carName}{" "}
+                    <span className="text-slate-400">·</span>{" "}
+                    <span className="text-amber-600">{review.route}</span>
+                  </p>
+                )}
               </article>
             ))}
           </div>
@@ -179,7 +218,7 @@ export default function TestimonialsSection() {
         {/* Write a Review Button */}
         <div className="mt-7 flex justify-center">
           <a
-            href="https://maps.app.goo.gl/ThVQuh7cLAyBLHz86?g_st=awb"
+            href={writeReviewUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-sm bg-amber-400 px-5 py-2.5 text-sm font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-amber-300"

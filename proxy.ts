@@ -8,7 +8,14 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 
 const SESSION_COOKIE = "bth_admin_session";
-const PUBLIC_ADMIN_API = new Set(["/api/admin/auth/login", "/api/admin/auth/logout"]);
+const PUBLIC_ADMIN_API = new Set([
+  "/api/admin/auth/login",
+  "/api/admin/auth/logout",
+  "/api/admin/auth/forgot-password",
+  "/api/admin/auth/reset-password",
+]);
+/** Admin pages reachable without signing in. */
+const PUBLIC_ADMIN_PAGES = new Set(["/admin/login", "/admin/reset-password"]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -24,7 +31,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === "/admin/login") return NextResponse.next();
+  if (PUBLIC_ADMIN_PAGES.has(pathname)) return NextResponse.next();
 
   if (!hasSession) {
     const url = request.nextUrl.clone();

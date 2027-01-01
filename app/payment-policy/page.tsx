@@ -10,13 +10,13 @@ export const metadata: Metadata = {
 
 export default async function PaymentPolicyPage() {
   // Sections are edited in Admin → Policy Pages.
-  const { policies } = await getSiteContent();
+  const { policies, contact } = await getSiteContent();
   return (
     <PolicyPageLayout
       breadcrumbLabel="Payment Policy"
       tagline="Booking & Settlement"
-      title="Payment Policy"
-      description="Transparent enquiry-first confirmation with straightforward settlement and modification guidelines handled directly by our Kolkata desk."
+      page={policies.pages.payment}
+      contact={contact}
       sections={policies.payment}
       deskTagline="Billing Support"
       deskHeading="Need an updated itinerary summary or payment help?"

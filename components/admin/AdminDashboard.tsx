@@ -28,6 +28,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import AdminReviewsSettings from "@/components/admin/AdminReviewsSettings";
+import PolicyTextEditor from "@/components/admin/PolicyTextEditor";
 import { CarBrandIcon } from "@/components/shared/Icons";
 import {
   adminLogout,
@@ -99,7 +101,7 @@ export default function AdminDashboard() {
     "privacy"
   );
   const [homeTab, setHomeTab] = useState<
-    "services" | "process" | "routes" | "stats" | "faqs"
+    "services" | "process" | "routes" | "stats" | "faqs" | "reviews"
   >("services");
   const [newRoute, setNewRoute] = useState("");
   const [chartRange, setChartRange] = useState<"month" | "day" | "custom">(
@@ -154,6 +156,26 @@ export default function AdminDashboard() {
     setToast(msg);
     setTimeout(() => setToast(null), 2400);
   };
+
+  /** Current data with one policy changed and its "Last Updated" month refreshed. */
+  const withPolicy = (patch: {
+    sections?: SiteData["policies"]["privacy"];
+    page?: Partial<SiteData["policies"]["pages"]["privacy"]>;
+  }): SiteData => ({
+    ...data,
+    policies: {
+      ...data.policies,
+      [policyTab]: patch.sections ?? data.policies[policyTab],
+      pages: {
+        ...data.policies.pages,
+        [policyTab]: {
+          ...data.policies.pages[policyTab],
+          ...patch.page,
+          updatedAt: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        },
+      },
+    },
+  });
 
   const saveAndNotify = (next: SiteData, msg = "Changes saved") => {
     setData(next);
@@ -1066,7 +1088,7 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className={`text-sm ${mutedText}`}>
-                  Manage fleet vehicles shown on Home and Car Details pages.
+                  Manage fleet vehicles shown on Home and Car Details pages. The footer lists up to four Popular cars.
                 </p>
                 <Link
                   href="/admin/cars/new"
@@ -1094,6 +1116,7 @@ export default function AdminDashboard() {
                         <th className="px-4 py-3 font-semibold">Fuel</th>
                         <th className="px-4 py-3 font-semibold">Transmission</th>
                         <th className="px-4 py-3 font-semibold">Status</th>
+                        <th className="px-4 py-3 font-semibold">Popular</th>
                         <th className="px-4 py-3 text-right font-semibold">
                           Actions
                         </th>
@@ -1161,6 +1184,26 @@ export default function AdminDashboard() {
                                   )
                               )}
                             </td>
+                            <td className="px-4 py-3">
+                              {renderStatusToggle(
+                                car.isPopular === true,
+                                car.isPopular ? "Popular" : "Off",
+                                () =>
+                                  saveAndNotify(
+                                    {
+                                      ...data,
+                                      cars: data.cars.map((c, i) =>
+                                        i === index
+                                          ? { ...c, isPopular: !car.isPopular }
+                                          : c
+                                      ),
+                                    },
+                                    car.isPopular
+                                      ? "Removed from popular vehicles"
+                                      : "Marked as popular"
+                                  )
+                              )}
+                            </td>
                             <td className="px-4 py-3 text-right">
                               <div className="inline-flex items-center gap-1.5">
                                 <Link
@@ -1219,6 +1262,7 @@ export default function AdminDashboard() {
                     { id: "routes", label: "Routes We Serve" },
                     { id: "stats", label: "Trust Stats" },
                     { id: "faqs", label: "FAQs" },
+                    { id: "reviews", label: "Google Reviews" },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1237,6 +1281,15 @@ export default function AdminDashboard() {
                 ))}
               </div>
             </div>
+          )}
+
+          {activeTab === "home" && homeTab === "reviews" && (
+            <AdminReviewsSettings
+              surface={surface}
+              inputCls={inputCls}
+              headingText={headingText}
+              mutedText={mutedText}
+            />
           )}
 
           {/* 3. SERVICES */}
@@ -2272,40 +2325,101 @@ export default function AdminDashboard() {
                 ))}
               </div>
 
+              <div className={`space-y-3 rounded-[4px] border p-4 ${surface}`}>
+                <input
+                  className={inputCls}
+                  aria-label="Page heading"
+                  value={data.policies.pages[policyTab].title}
+                  onChange={(e) => setData(withPolicy({ page: { title: e.target.value } }))}
+                />
+                <textarea
+                  rows={2}
+                  className={inputCls}
+                  aria-label="Page intro"
+                  value={data.policies.pages[policyTab].description}
+                  onChange={(e) => setData(withPolicy({ page: { description: e.target.value } }))}
+                />
+                <p className={`text-xs ${mutedText}`}>
+                  Last updated: {data.policies.pages[policyTab].updatedAt}. The email and phone on this page come from Contact Us.
+                </p>
+              </div>
+
               <div className="space-y-4">
                 {data.policies[policyTab].map((section, idx) => (
                   <div
-                    key={section.id}
+                    key={`${policyTab}-${section.id}`}
                     className={`space-y-3 rounded-[4px] border p-4 ${surface}`}
                   >
+                    <div className="flex items-center justify-between">
+                      <span className={`text-xs font-semibold ${mutedText}`}>
+                        Section #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDialog({
+                            title: "Delete Section",
+                            message: `Remove "${section.title}" from this policy page?`,
+                            onConfirm: () =>
+                              saveAndNotify(
+                                withPolicy({
+                                  sections: data.policies[policyTab].filter((_, i) => i !== idx),
+                                }),
+                                "Removed section"
+                              ),
+                          })
+                        }
+                        className="rounded-[4px] p-1 text-amber-600 hover:bg-red-500/10 cursor-pointer"
+                        aria-label={`Delete section ${idx + 1}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                     <input
                       className={inputCls}
                       value={section.title}
                       onChange={(e) => {
                         const list = [...data.policies[policyTab]];
                         list[idx] = { ...section, title: e.target.value };
-                        setData({
-                          ...data,
-                          policies: { ...data.policies, [policyTab]: list },
-                        });
+                        setData(withPolicy({ sections: list }));
                       }}
                     />
-                    <textarea
-                      rows={2}
+                    <PolicyTextEditor
                       className={inputCls}
+                      label={`Description of section ${idx + 1}`}
                       value={section.description}
-                      onChange={(e) => {
+                      onChange={(description) => {
                         const list = [...data.policies[policyTab]];
-                        list[idx] = { ...section, description: e.target.value };
-                        setData({
-                          ...data,
-                          policies: { ...data.policies, [policyTab]: list },
-                        });
+                        list[idx] = { ...section, description };
+                        setData(withPolicy({ sections: list }));
                       }}
                     />
                   </div>
                 ))}
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  saveAndNotify(
+                    withPolicy({
+                      sections: [
+                        ...data.policies[policyTab],
+                        {
+                          id: `policy-${Date.now()}`,
+                          title: "New Section",
+                          description: "Describe this part of the policy.",
+                        },
+                      ],
+                    }),
+                    "Added section"
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Section</span>
+              </button>
             </div>
           )}
 

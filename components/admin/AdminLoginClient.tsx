@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { CarBrandIcon } from "@/components/shared/Icons";
-import { adminLogin, errorMessage, getAdminSession } from "@/lib/adminStore";
+import { adminLogin, errorMessage, getAdminSession, requestPasswordReset } from "@/lib/adminStore";
 
 export default function AdminLoginClient() {
   const router = useRouter();
@@ -13,6 +13,9 @@ export default function AdminLoginClient() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSending, setResetSending] = useState(false);
+  const [resetResult, setResetResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [darkMode] = useState(() => {
@@ -38,6 +41,21 @@ export default function AdminLoginClient() {
       cancelled = true;
     };
   }, [router]);
+
+  const handleResetRequest = async () => {
+    const target = resetEmail.trim().toLowerCase();
+    if (!target || resetSending) return;
+    setResetSending(true);
+    setResetResult(null);
+    try {
+      const { message } = await requestPasswordReset(target);
+      setResetResult({ ok: true, text: message });
+    } catch (err) {
+      setResetResult({ ok: false, text: errorMessage(err) });
+    } finally {
+      setResetSending(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,7 +129,12 @@ export default function AdminLoginClient() {
               </label>
               <button
                 type="button"
-                onClick={() => setShowForgot((prev) => !prev)}
+                onClick={() => {
+                  setShowForgot((prev) => !prev);
+                  setResetEmail((prev) => prev || email.trim());
+                  setResetResult(null);
+                }}
+                aria-expanded={showForgot}
                 className="text-xs font-semibold text-amber-600 hover:underline cursor-pointer"
               >
                 Forgot Password?
@@ -150,14 +173,48 @@ export default function AdminLoginClient() {
                 : "border-amber-200 bg-amber-50 text-neutral-900"
                 }`}
             >
-              <p className="font-semibold">Need a password reset?</p>
+              <p className="font-semibold">Reset your password</p>
               <p className="mt-1">
-                Contact the Bengal Traveller Hub administrator at{" "}
-                <span className="font-medium">
-                  bookings@bengaltravellerhub.com
-                </span>{" "}
-                or call <span className="font-medium">+91 98300 45678</span>.
+                Enter your admin email and we&apos;ll send you a link to set a new password.
               </p>
+              {/* Not a nested <form>: Enter here sends the link instead of signing in. */}
+              <div className="mt-2.5 flex gap-2">
+                <input
+                  type="email"
+                  aria-label="Email for password reset"
+                  autoComplete="username"
+                  placeholder="admin@bengaltravellerhub.com"
+                  value={resetEmail}
+                  maxLength={254}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void handleResetRequest();
+                    }
+                  }}
+                  className={`min-w-0 flex-1 rounded-[4px] border px-2.5 py-1.5 text-xs focus:outline-none ${darkMode
+                    ? "border-[#24324B] bg-[#0B1221] text-slate-100 placeholder:text-slate-500 focus:border-amber-500"
+                    : "border-amber-200 bg-white text-slate-800 placeholder:text-slate-400 focus:border-neutral-950"
+                    }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleResetRequest()}
+                  disabled={resetSending || !resetEmail.trim()}
+                  className="shrink-0 rounded-[4px] bg-amber-400 px-3 py-1.5 text-xs font-semibold text-neutral-950 hover:bg-amber-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {resetSending ? "Sending..." : "Send Reset Link"}
+                </button>
+              </div>
+              {resetResult && (
+                <p
+                  role={resetResult.ok ? "status" : "alert"}
+                  className={`mt-2 font-medium ${resetResult.ok ? "text-green-700" : "text-red-600"}`}
+                >
+                  {resetResult.text}
+                </p>
+              )}
             </div>
           )}
 

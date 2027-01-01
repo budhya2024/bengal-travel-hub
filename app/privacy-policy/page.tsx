@@ -10,13 +10,13 @@ export const metadata: Metadata = {
 
 export default async function PrivacyPolicyPage() {
   // Sections are edited in Admin → Policy Pages.
-  const { policies } = await getSiteContent();
+  const { policies, contact } = await getSiteContent();
   return (
     <PolicyPageLayout
       breadcrumbLabel="Privacy Policy"
       tagline="Data Protection & Trust"
-      title="Privacy Policy"
-      description="How Bengal Traveller Hub safeguards your personal contact and itinerary details across every enquiry and journey."
+      page={policies.pages.privacy}
+      contact={contact}
       sections={policies.privacy}
       deskTagline="Privacy Desk"
       deskHeading="Questions about your personal data?"

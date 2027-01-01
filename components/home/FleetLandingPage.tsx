@@ -15,8 +15,13 @@ import RoutesWeServeSection from "@/components/shared/RoutesWeServeSection";
 import TestimonialsSection from "@/components/shared/TestimonialsSection";
 import { useSiteData } from "@/lib/adminStore";
 import type { Car } from "@/lib/cars";
+import type { GoogleReviewsData } from "@/lib/reviews";
 
-export default function FleetLandingPage() {
+export default function FleetLandingPage({
+  googleReviews,
+}: {
+  googleReviews?: GoogleReviewsData | null;
+}) {
   const [siteData] = useSiteData();
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
   const [enquiryIntent, setEnquiryIntent] = useState<"booking" | "callback">(
@@ -57,7 +62,7 @@ export default function FleetLandingPage() {
         <ServicesSection />
         <HowItWorksSection steps={siteData.processSteps} />
         <RoutesWeServeSection variant="home" />
-        <TestimonialsSection />
+        <TestimonialsSection google={googleReviews} />
         <LatestStoriesSection posts={siteData.blogPosts.slice(0, 2)} />
         <FaqSection variant="home" />
       </main>

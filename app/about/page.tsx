@@ -4,7 +4,7 @@ import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
 import RoutesWeServeSection from "@/components/shared/RoutesWeServeSection";
 import TestimonialsSection from "@/components/shared/TestimonialsSection";
-import { getSiteContent } from "@/lib/server/content";
+import { getGoogleReviews, getSiteContent } from "@/lib/server/content";
 import {
   CheckIcon,
   ShieldCheckIcon,
@@ -22,7 +22,7 @@ const PILLAR_ICONS = [UsersIcon, CheckIcon, ShieldCheckIcon];
 const WHY_CHOOSE_ICONS = [Sparkles, Clock, ShieldCheck, Headset];
 
 export default async function AboutPage() {
-  const { about } = await getSiteContent();
+  const [{ about }, googleReviews] = await Promise.all([getSiteContent(), getGoogleReviews()]);
   const pillars = about.pillars.map((pillar, idx) => ({
     ...pillar,
     icon: PILLAR_ICONS[idx % PILLAR_ICONS.length],
@@ -128,7 +128,7 @@ export default async function AboutPage() {
         <RoutesWeServeSection variant="about" />
 
         {/* Google Reviews Section */}
-        <TestimonialsSection />
+        <TestimonialsSection google={googleReviews} />
       </main>
 
       <Footer />

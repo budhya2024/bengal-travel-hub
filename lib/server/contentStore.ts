@@ -11,6 +11,7 @@ import {
   type DynamicPoliciesData,
   type SiteContent,
 } from "@/lib/siteData";
+import { withPointsInText } from "@/lib/richText";
 
 /*
  * Pure data-access layer for admin-editable content. It has no Next.js
@@ -37,6 +38,7 @@ function rowToCar(row: typeof t.cars.$inferSelect): Car {
     description: row.description,
     images: row.images,
     isActive: row.isActive,
+    isPopular: row.isPopular,
   };
 }
 
@@ -87,7 +89,16 @@ export async function loadContent(db: Database): Promise<SiteContent> {
     // Merge with defaults so newly added fields always have a value.
     about: { ...DEFAULT_SITE_DATA.about, ...(about ?? {}) },
     contact: { ...DEFAULT_SITE_DATA.contact, ...(contact ?? {}) },
-    policies: { ...DEFAULT_SITE_DATA.policies, ...(policies ?? {}) },
+    policies: normalisePolicies({ ...DEFAULT_SITE_DATA.policies, ...(policies ?? {}) }),
+  };
+}
+
+function normalisePolicies(p: DynamicPoliciesData): DynamicPoliciesData {
+  return {
+    pages: p.pages,
+    privacy: p.privacy.map(withPointsInText),
+    terms: p.terms.map(withPointsInText),
+    payment: p.payment.map(withPointsInText),
   };
 }
 
@@ -129,6 +140,7 @@ export async function writeSection<S extends ContentSection>(
           description: car.description,
           images: car.images,
           isActive: car.isActive ?? true,
+          isPopular: car.isPopular ?? false,
         };
         await tx.insert(t.cars).values(row).onConflictDoUpdate({ target: t.cars.slug, set: row });
       }
@@ -212,7 +224,7 @@ export async function writeSection<S extends ContentSection>(
 export function defaultContent(): SiteContent {
   const d = DEFAULT_SITE_DATA;
   return {
-    cars: d.cars.map((c) => ({ ...c, isActive: c.isActive ?? true })),
+    cars: d.cars.map((c) => ({ ...c, isActive: c.isActive ?? true, isPopular: c.isPopular ?? false })),
     blogPosts: d.blogPosts.map((p) => ({ ...p, status: p.status ?? "Published" })),
     services: d.services,
     processSteps: d.processSteps,
@@ -221,7 +233,7 @@ export function defaultContent(): SiteContent {
     faqs: d.faqs,
     about: d.about,
     contact: d.contact,
-    policies: d.policies,
+    policies: normalisePolicies(d.policies),
   };
 }
 

@@ -10,13 +10,13 @@ export const metadata: Metadata = {
 
 export default async function TermsAndConditionsPage() {
   // Sections are edited in Admin → Policy Pages.
-  const { policies } = await getSiteContent();
+  const { policies, contact } = await getSiteContent();
   return (
     <PolicyPageLayout
       breadcrumbLabel="Terms & Conditions"
       tagline="Service Agreement"
-      title="Terms & Conditions"
-      description="Straightforward operating guidelines that keep every city transfer, coastal drive, and hill road trip smooth and predictable."
+      page={policies.pages.terms}
+      contact={contact}
       sections={policies.terms}
       deskTagline="Service Support"
       deskHeading="Have a question about our trip terms?"

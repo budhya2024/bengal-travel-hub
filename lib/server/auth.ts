@@ -112,3 +112,71 @@ export async function changePassword(
   });
   return true;
 }
+
+// ── Forgotten password ──────────────────────────────────────────────────────
+
+/** How long an emailed reset link works. */
+export const RESET_LINK_MINUTES = 30;
+
+/**
+ * Creates a one-time reset token for the admin with this email (replacing any
+ * earlier unused link). Returns null for unknown emails; callers must answer
+ * the same way in both cases so the form can't be used to discover accounts.
+ */
+export async function createPasswordReset(
+  email: string,
+  ip: string | null
+): Promise<{ email: string; token: string } | null> {
+  const db = getDb();
+  const [user] = await db.select().from(t.adminUsers).where(eq(t.adminUsers.email, email)).limit(1);
+  if (!user) return null;
+  const token = randomBytes(32).toString("base64url");
+  await db.transaction(async (tx) => {
+    await tx.delete(t.adminPasswordResets).where(eq(t.adminPasswordResets.userId, user.id));
+    await tx.insert(t.adminPasswordResets).values({
+      id: sha256(token),
+      userId: user.id,
+      expiresAt: new Date(Date.now() + RESET_LINK_MINUTES * 60_000),
+      ip,
+    });
+  });
+  await db.delete(t.adminPasswordResets).where(lt(t.adminPasswordResets.expiresAt, new Date()));
+  return { email: user.email, token };
+}
+
+async function findReset(token: string) {
+  if (!token || token.length > 200) return null;
+  const [row] = await getDb()
+    .select()
+    .from(t.adminPasswordResets)
+    .where(eq(t.adminPasswordResets.id, sha256(token)))
+    .limit(1);
+  return row && row.expiresAt.getTime() > Date.now() ? row : null;
+}
+
+/** True while the link is unused and not expired. */
+export async function isResetTokenValid(token: string): Promise<boolean> {
+  return Boolean(await findReset(token));
+}
+
+/**
+ * Sets a new password from a reset link. The link stops working, and every
+ * session of that admin is signed out. Returns false for invalid/expired links.
+ */
+export async function resetPasswordWithToken(token: string, newPassword: string): Promise<boolean> {
+  const reset = await findReset(token);
+  if (!reset) return false;
+  const passwordHash = await hashPassword(newPassword);
+  return getDb().transaction(async (tx) => {
+    // Delete first: if two requests race with the same link, only one wins.
+    const used = await tx
+      .delete(t.adminPasswordResets)
+      .where(eq(t.adminPasswordResets.id, reset.id))
+      .returning({ userId: t.adminPasswordResets.userId });
+    if (!used.length) return false;
+    await tx.update(t.adminUsers).set({ passwordHash }).where(eq(t.adminUsers.id, reset.userId));
+    await tx.delete(t.adminPasswordResets).where(eq(t.adminPasswordResets.userId, reset.userId));
+    await tx.delete(t.adminSessions).where(eq(t.adminSessions.userId, reset.userId));
+    return true;
+  });
+}
