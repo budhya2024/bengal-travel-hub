@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSiteData } from "@/lib/adminStore";
@@ -94,6 +95,13 @@ const POPULAR_VEHICLES = [
 ];
 
 export default function Footer() {
+  const yearRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (yearRef.current) {
+      yearRef.current.textContent = String(new Date().getFullYear());
+    }
+  }, []);
   const [{ contact, cars }] = useSiteData();
   // Only link to cars that are live (an admin may hide, rename or delete them).
   const liveCarSlugs = new Set(cars.filter((car) => car.isActive !== false).map((car) => car.slug));
@@ -219,12 +227,12 @@ export default function Footer() {
               <li className="flex items-start gap-2.5">
                 <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-white" />
                 <a
-                  href={`https://maps.google.com/?q=${encodeURIComponent(contact.mapQuery || contact.address)}`}
+                  href={`https://maps.google.com/?q=${encodeURIComponent("Near 4-16, Sonarpur Station Rd, Karbala More, Narendrapur, Rajpur Sonarpur, Kolkata, West Bengal 700103")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-amber-400"
+                  className="leading-relaxed transition-colors hover:text-amber-400"
                 >
-                  {contact.address}
+                  Near 4-16, Sonarpur Station Rd, Karbala More, Narendrapur, Rajpur Sonarpur, Kolkata, West Bengal 700103
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
@@ -250,7 +258,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-neutral-800 pt-6 text-xs text-white md:flex-row md:items-center">
-          <p>&copy; 2026 Bengal Traveller Hub. All rights reserved.</p>
+          <p>&copy; <span ref={yearRef}>2027</span> Bengal Traveller Hub. All rights reserved.</p>
           <nav
             aria-label="Legal and policy links"
             className="flex flex-wrap items-center gap-x-5 gap-y-2 text-zinc-300"

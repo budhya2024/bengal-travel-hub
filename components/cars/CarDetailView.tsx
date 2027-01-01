@@ -9,6 +9,7 @@ import type { Car } from "@/lib/cars";
 import BookingEnquiryForm from "@/components/shared/BookingEnquiryForm";
 import BookingEnquiryModal from "@/components/shared/BookingEnquiryModal";
 import CarCard from "@/components/cars/CarCard";
+import CarFaqSection from "@/components/cars/CarFaqSection";
 import Footer from "@/components/shared/Footer";
 import Header from "@/components/shared/Header";
 import {
@@ -37,7 +38,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
   const activeImage = car.images[activeImageIndex] ?? car.images[0];
   const otherCars = siteData.cars
     .filter((item) => item.slug !== car.slug)
-    .slice(0, 3);
+    .slice(0, 4);
 
   const openEnquiryForCar = (
     targetCar: Car,
@@ -226,35 +227,35 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(liveCar.whyChoose && liveCar.whyChoose.length > 0
               ? liveCar.whyChoose.map((item, idx) => ({
-                  ...item,
-                  icon: [Users, Gauge, Fuel, ShieldCheck][idx % 4],
-                }))
+                ...item,
+                icon: [Users, Gauge, Fuel, ShieldCheck][idx % 4],
+              }))
               : [
-                  {
-                    title: `${liveCar.seatingCapacity} Cabin Space`,
-                    description:
-                      "Comfortable seating and practical luggage room for family trips, airport pickups, and outstation drives.",
-                    icon: Users,
-                  },
-                  {
-                    title: `${liveCar.transmission} Handling`,
-                    description:
-                      "Smooth, dependable drive quality across Kolkata city roads, coastal highways, and Bengal hill routes.",
-                    icon: Gauge,
-                  },
-                  {
-                    title: `${liveCar.fuelType} Efficiency`,
-                    description:
-                      "Well-tuned performance with reliable cooling AC for both short city rides and multi-day tours.",
-                    icon: Fuel,
-                  },
-                  {
-                    title: "Inspected & Ready",
-                    description:
-                      "Sanitized interior, GPS navigation, and Bluetooth audio checked before every dispatch.",
-                    icon: ShieldCheck,
-                  },
-                ]
+                {
+                  title: `${liveCar.seatingCapacity} Cabin Space`,
+                  description:
+                    "Comfortable seating and practical luggage room for family trips, airport pickups, and outstation drives.",
+                  icon: Users,
+                },
+                {
+                  title: `${liveCar.transmission} Handling`,
+                  description:
+                    "Smooth, dependable drive quality across Kolkata city roads, coastal highways, and Bengal hill routes.",
+                  icon: Gauge,
+                },
+                {
+                  title: `${liveCar.fuelType} Efficiency`,
+                  description:
+                    "Well-tuned performance with reliable cooling AC for both short city rides and multi-day tours.",
+                  icon: Fuel,
+                },
+                {
+                  title: "Inspected & Ready",
+                  description:
+                    "Sanitized interior, GPS navigation, and Bluetooth audio checked before every dispatch.",
+                  icon: ShieldCheck,
+                },
+              ]
             ).map((item) => {
               const Icon = item.icon;
               return (
@@ -277,8 +278,11 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
           </div>
         </section>
 
+        {/* Car Details FAQ Section */}
+        <CarFaqSection carFaqs={car.faqs} />
+
         {/* More Cars Section */}
-        <section className="mt-16 border-t border-slate-200/80 pt-12">
+        <section className="pt-12">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <p className="section-tagline">Explore More</p>
@@ -293,7 +297,7 @@ export default function CarDetailView({ car }: CarDetailViewProps) {
             </Link>
           </div>
 
-          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 lg:gap-7">
+          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-4 lg:gap-5">
             {otherCars.map((item) => (
               <CarCard
                 key={item.slug}

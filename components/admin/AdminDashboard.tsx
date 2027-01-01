@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
+  HelpCircle,
   Home,
   Inbox,
   LayoutDashboard,
@@ -48,6 +49,7 @@ type AdminTab =
   | "blog"
   | "about"
   | "contact"
+  | "faq"
   | "policies"
   | "settings";
 
@@ -63,6 +65,7 @@ const NAV_ITEMS: {
     { id: "blog", label: "Blog Posts", icon: BookOpen },
     { id: "about", label: "About Us", icon: Users },
     { id: "contact", label: "Contact Us", icon: PhoneCall },
+    { id: "faq", label: "FAQ", icon: HelpCircle },
     { id: "policies", label: "Policy Pages", icon: FileText },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -71,6 +74,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   const [data, setData] = useSiteData();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [faqScope, setFaqScope] = useState<"home" | "car">("home");
   const adminSync = useAdminSync();
 
   const handleLogout = async () => {
@@ -2073,6 +2077,175 @@ export default function AdminDashboard() {
           )}
 
           {/* 11. POLICIES */}
+          {activeTab === "faq" && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className={`text-lg font-bold ${headingText}`}>
+                    Frequently Asked Questions
+                  </h2>
+                  <p className={`text-xs ${mutedText}`}>
+                    Manage Home/Contact FAQs and Car Details FAQs separately.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className={`inline-flex rounded-[4px] border p-0.5 ${darkMode ? "border-[#24324B] bg-[#0F172A]" : "border-slate-200 bg-slate-100"}`}>
+                    <button
+                      type="button"
+                      onClick={() => setFaqScope("home")}
+                      className={`cursor-pointer rounded-[4px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        faqScope === "home"
+                          ? "bg-amber-400 text-neutral-950"
+                          : mutedText
+                      }`}
+                    >
+                      Home &amp; Contact FAQs
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFaqScope("car")}
+                      className={`cursor-pointer rounded-[4px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        faqScope === "car"
+                          ? "bg-amber-400 text-neutral-950"
+                          : mutedText
+                      }`}
+                    >
+                      Car Details FAQs
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newFaq = {
+                        id: `${faqScope}-faq-${Date.now()}`,
+                        question: "New Question",
+                        answer: "Enter answer here.",
+                      };
+                      if (faqScope === "car") {
+                        const current = data.carFaqs ?? [];
+                        saveAndNotify(
+                          { ...data, carFaqs: [...current, newFaq] },
+                          "Added new Car Details FAQ"
+                        );
+                      } else {
+                        saveAndNotify(
+                          { ...data, faqs: [...data.faqs, newFaq] },
+                          "Added new FAQ"
+                        );
+                      }
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-amber-400 px-3.5 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:bg-amber-300"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add FAQ</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {(faqScope === "car" ? (data.carFaqs ?? []) : data.faqs).map((faq, idx) => (
+                  <div
+                    key={faq.id}
+                    className={`rounded-[4px] border p-4 ${surface}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span className={`text-xs font-semibold ${mutedText}`}>
+                        {faqScope === "car" ? "Car FAQ" : "FAQ"} #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDialog({
+                            title: "Delete FAQ",
+                            message: `Delete "${faq.question}"?`,
+                            onConfirm: () => {
+                              if (faqScope === "car") {
+                                const next = (data.carFaqs ?? []).filter(
+                                  (item) => item.id !== faq.id
+                                );
+                                saveAndNotify(
+                                  { ...data, carFaqs: next },
+                                  "Deleted Car Details FAQ"
+                                );
+                              } else {
+                                const next = data.faqs.filter(
+                                  (item) => item.id !== faq.id
+                                );
+                                saveAndNotify(
+                                  { ...data, faqs: next },
+                                  "Deleted FAQ"
+                                );
+                              }
+                            },
+                          })
+                        }
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+
+                    <div className="mt-3 space-y-3">
+                      <div>
+                        <label className={`mb-1 block text-xs font-medium ${mutedText}`}>
+                          Question
+                        </label>
+                        <input
+                          type="text"
+                          value={faq.question}
+                          onChange={(e) => {
+                            if (faqScope === "car") {
+                              const next = [...(data.carFaqs ?? [])];
+                              next[idx] = { ...faq, question: e.target.value };
+                              setData({ ...data, carFaqs: next });
+                            } else {
+                              const next = [...data.faqs];
+                              next[idx] = { ...faq, question: e.target.value };
+                              setData({ ...data, faqs: next });
+                            }
+                          }}
+                          className={`w-full rounded-[4px] border px-3 py-2 text-sm outline-none ${darkMode ? "border-[#24324B] bg-[#0F172A] text-white" : "border-slate-200 bg-white text-neutral-950"}`}
+                        />
+                      </div>
+                      <div>
+                        <label className={`mb-1 block text-xs font-medium ${mutedText}`}>
+                          Answer
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={faq.answer}
+                          onChange={(e) => {
+                            if (faqScope === "car") {
+                              const next = [...(data.carFaqs ?? [])];
+                              next[idx] = { ...faq, answer: e.target.value };
+                              setData({ ...data, carFaqs: next });
+                            } else {
+                              const next = [...data.faqs];
+                              next[idx] = { ...faq, answer: e.target.value };
+                              setData({ ...data, faqs: next });
+                            }
+                          }}
+                          className={`w-full rounded-[4px] border px-3 py-2 text-sm outline-none ${darkMode ? "border-[#24324B] bg-[#0F172A] text-white" : "border-slate-200 bg-white text-neutral-950"}`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => saveAndNotify(data, "Saved FAQ changes")}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] bg-amber-400 px-4 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:bg-amber-300"
+                >
+                  <span>Save FAQs</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {activeTab === "policies" && (
             <div className="space-y-4">
               <div className="flex flex-wrap gap-2">

@@ -103,6 +103,7 @@ export interface SiteData {
   routes: string[];
   trustStats: DynamicTrustStat[];
   faqs: DynamicFaqItem[];
+  carFaqs?: DynamicFaqItem[];
   blogPosts: BlogPost[];
   about: DynamicAboutData;
   contact: DynamicContactData;
@@ -243,6 +244,32 @@ export const DEFAULT_SITE_DATA: SiteData = {
     { value: "24/7", label: "Customer Support" },
     { value: "4.9", label: "Average Rating" },
   ],
+  carFaqs: [
+    {
+      id: "car-faq-1",
+      question: "Is a professional driver included with this vehicle?",
+      answer:
+        "Yes, all our vehicles are chauffeur-driven by experienced, verified drivers familiar with Kolkata and Bengal outstation routes.",
+    },
+    {
+      id: "car-faq-2",
+      question: "Are fuel, toll, and parking charges included?",
+      answer:
+        "Our travel desk provides a clear breakdown of base fare, fuel, toll, and state permit charges before your trip is confirmed.",
+    },
+    {
+      id: "car-faq-3",
+      question: "How much luggage can this vehicle accommodate?",
+      answer:
+        "Each car has dedicated boot space suited for its seating class. Share your passenger and bag count in the enquiry form so we can confirm comfort.",
+    },
+    {
+      id: "car-faq-4",
+      question: "Can I book this car for multi-day outstation trips?",
+      answer:
+        "Yes, you can book for airport transfers, full-day Kolkata city use, or multi-day outstation tours across Darjeeling, Dooars, Digha, and Sundarbans.",
+    },
+  ],
   faqs: [
     {
       id: "response-time",
@@ -343,11 +370,11 @@ export const DEFAULT_SITE_DATA: SiteData = {
     heading: "Plan your next journey with our travel desk",
     description:
       "Have questions about vehicle seating, luggage space, or custom routes across Bengal? Reach out directly and we'll help you pick the right car.",
-    address: "Sector V, Salt Lake, Kolkata 700091, West Bengal",
+    address: "Near 4-16, Sonarpur Station Rd, Karbala More, Narendrapur, Rajpur Sonarpur, Kolkata, West Bengal 700103",
     phone: "+91 98300 45678",
     email: "bookings@bengaltravellerhub.com",
     supportHours: "Daily, 7:00 AM – 10:00 PM IST",
-    mapQuery: "Sector V, Salt Lake, Kolkata 700091, West Bengal",
+    mapQuery: "Near 4-16, Sonarpur Station Rd, Karbala More, Narendrapur, Rajpur Sonarpur, Kolkata, West Bengal 700103",
   },
   policies: {
     privacy: [

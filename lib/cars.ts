@@ -17,6 +17,7 @@ export interface Car {
   keyFeatures: string[];
   allFeatures: string[];
   whyChoose?: { title: string; description: string }[];
+  faqs?: { id: string; question: string; answer: string }[];
   description: string;
   images: CarImage[];
   /** Inactive cars stay in admin but are hidden from the public site. */

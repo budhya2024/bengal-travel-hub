@@ -21,11 +21,13 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const { contact } = await getSiteContent();
-  const mapQuery = contact.mapQuery || contact.address;
+  const officeAddress =
+    "Near 4-16, Sonarpur Station Rd, Karbala More, Narendrapur, Rajpur Sonarpur, Kolkata, West Bengal 700103";
+  const mapQuery = officeAddress;
   const contactItems = [
     {
       label: "Kolkata Travel Desk",
-      value: contact.address,
+      value: officeAddress,
       icon: MapPinIcon,
       href: `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`,
       external: true,
@@ -134,7 +136,7 @@ export default async function ContactPage() {
               <div>
                 <p className="section-tagline">Visit Our Desk</p>
                 <h2 className="section-heading">
-                  Find Us in Salt Lake, Kolkata
+                  Find Us in Narendrapur, Kolkata
                 </h2>
                 <a
                   href={`https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`}
@@ -142,7 +144,7 @@ export default async function ContactPage() {
                   rel="noopener noreferrer"
                   className="section-description inline-block transition-colors hover:text-amber-600"
                 >
-                  {contact.address}
+                  {officeAddress}
                 </a>
               </div>
 

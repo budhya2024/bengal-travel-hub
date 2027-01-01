@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSiteData } from "@/lib/adminStore";
 
 interface FaqSectionProps {
-  variant?: "home" | "contact";
+  variant?: "home" | "contact" | "car";
 }
 
 export default function FaqSection({ variant = "home" }: FaqSectionProps) {
@@ -16,6 +16,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
   };
 
   const isHome = variant === "home";
+  const faqList = variant === "car" ? (data.carFaqs ?? data.faqs) : data.faqs;
 
   return (
     <section
@@ -26,7 +27,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
     >
       <div className="container">
         {/* Left Intro Column */}
-        <div className="max-w-xl mx-auto text-center mb-8">
+        <div className="mb-8 max-w-xl">
 
           <h2 id="faq-heading" className="section-heading sm:text-4xl sm:leading-[1.15]">
             Frequently Asked Questions
@@ -41,8 +42,8 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
         </div>
 
         {/* Accordion Dropdown List */}
-        <div className="mx-auto max-w-4xl space-y-3">
-          {data.faqs.map((item) => {
+        <div className="max-w-4xl space-y-3">
+          {faqList.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
             const buttonId = `faq-button-${item.id}`;
@@ -69,7 +70,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
                   >
                     <span
                       className={`text-sm font-semibold tracking-tight sm:text-base ${
-                        isOpen ? "text-blue-700" : "text-neutral-950"
+                        isOpen ? "text-neutral-950" : "text-neutral-950"
                       }`}
                     >
                       {item.question}
@@ -79,7 +80,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
                       aria-hidden="true"
                       className={`h-2.5 w-2.5 shrink-0 fill-current transition-transform duration-200 ${
                         isOpen
-                          ? "rotate-180 text-blue-700"
+                          ? "rotate-180 text-neutral-950"
                           : "text-slate-700"
                       }`}
                     >

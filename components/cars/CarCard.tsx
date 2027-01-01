@@ -137,15 +137,20 @@ export default function CarCard({
           </div>
 
           {/* Key Features */}
-          <div className="mt-2.5 flex flex-wrap gap-1 sm:mt-3.5 sm:gap-1.5">
-            {car.keyFeatures.map((feature) => (
+          <div className="mt-2.5 flex items-center gap-1 overflow-hidden sm:mt-3.5 sm:gap-1.5">
+            {car.keyFeatures.slice(0, 2).map((feature) => (
               <span
                 key={feature}
-                className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 sm:px-2 sm:text-[11px]"
+                className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-slate-200/80 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 sm:px-2 sm:text-[11px]"
               >
                 {feature}
               </span>
             ))}
+            {car.keyFeatures.length > 2 && (
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 sm:text-[11px]">
+                View more
+              </span>
+            )}
           </div>
         </div>
       </Link>

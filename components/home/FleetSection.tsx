@@ -31,9 +31,6 @@ export default function FleetSection({
             in.
           </p>
         </div>
-        <p className="text-sm font-medium text-slate-500">
-          {cars.length} vehicles ready for enquiry
-        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-5">

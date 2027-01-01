@@ -60,6 +60,13 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
   const [carImages, setCarImages] = useState<CarImage[]>(
     existingCar?.images ?? []
   );
+  const [carFaqs, setCarFaqs] = useState<
+    { id: string; question: string; answer: string }[]
+  >(
+    existingCar?.faqs ?? [
+      { id: "car-faq-1", question: "", answer: "" },
+    ]
+  );
   const [whyChooseItems, setWhyChooseItems] = useState<
     { title: string; description: string }[]
   >(
@@ -148,6 +155,9 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
           : ["Air Conditioning", "GPS Navigation"],
       whyChoose: whyChooseItems.filter(
         (item) => item.title.trim() || item.description.trim()
+      ),
+      faqs: carFaqs.filter(
+        (item) => item.question.trim() || item.answer.trim()
       ),
       images: baseImages,
     };
@@ -437,6 +447,78 @@ export default function AdminCarEditor({ slug }: AdminCarEditorProps) {
                       const next = [...whyChooseItems];
                       next[idx] = { ...item, description: e.target.value };
                       setWhyChooseItems(next);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={`space-y-4 rounded-[4px] border p-5 ${surface}`}>
+            <div className="flex items-center justify-between">
+              <h2 className={`text-sm font-bold ${headingText}`}>
+                Car FAQs ({carFaqs.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setCarFaqs((prev) => [
+                    ...prev,
+                    { id: `car-faq-${Date.now()}`, question: "", answer: "" },
+                  ])
+                }
+                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] bg-amber-400 px-2.5 py-1 text-xs font-semibold text-neutral-950 hover:bg-amber-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add FAQ</span>
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {carFaqs.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className={`space-y-2 rounded-[4px] border p-3 ${
+                    darkMode
+                      ? "border-[#24324B] bg-[#0F172A]"
+                      : "border-slate-200 bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-xs font-semibold ${mutedText}`}>
+                      FAQ #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCarFaqs((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="cursor-pointer text-xs font-semibold text-red-500 hover:text-red-400"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <input
+                    className={`w-full rounded-[4px] border px-3 py-1.5 text-sm outline-none ${inputCls}`}
+                    placeholder="Question"
+                    value={item.question}
+                    maxLength={300}
+                    onChange={(e) => {
+                      const next = [...carFaqs];
+                      next[idx] = { ...item, question: e.target.value };
+                      setCarFaqs(next);
+                    }}
+                  />
+                  <textarea
+                    rows={2}
+                    className={`w-full rounded-[4px] border px-3 py-1.5 text-sm outline-none ${inputCls}`}
+                    placeholder="Answer"
+                    value={item.answer}
+                    maxLength={2000}
+                    onChange={(e) => {
+                      const next = [...carFaqs];
+                      next[idx] = { ...item, answer: e.target.value };
+                      setCarFaqs(next);
                     }}
                   />
                 </div>

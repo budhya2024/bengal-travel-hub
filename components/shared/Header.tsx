@@ -104,7 +104,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
           </Link>
 
           {/* Desktop Navigation & Right Actions */}
-          <div className="hidden items-stretch md:flex">
+          <div className="hidden items-stretch lg:flex">
             <nav
               aria-label="Primary navigation"
               className="flex items-stretch gap-1"
@@ -149,7 +149,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
           </div>
 
           {/* Mobile Menu Toggle */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -170,7 +170,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
       {/* Left-Side Mobile Slide Drawer */}
       <div
         aria-hidden={!mobileMenuOpen}
-        className={`fixed inset-0 z-50 md:hidden ${mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        className={`fixed inset-0 z-50 lg:hidden ${mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
           }`}
       >
         {/* Backdrop */}
@@ -193,7 +193,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 focus:outline-none"
+              className="flex items-center gap-1 focus:outline-none"
             >
               <Image
                 src="/assets/images/iconlogo.png"
