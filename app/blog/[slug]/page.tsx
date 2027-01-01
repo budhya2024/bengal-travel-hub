@@ -76,7 +76,7 @@ export default async function BlogPostPage({
           <div className="container py-8 sm:py-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="rounded-sm bg-amber-400 px-2.5 py-1 font-semibold uppercase tracking-wider text-neutral-950">
+                <span className="rounded-full bg-amber-400 px-2.5 py-1 font-semibold uppercase tracking-wider text-neutral-950">
                   {post.category}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">

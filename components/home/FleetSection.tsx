@@ -33,7 +33,7 @@ export default function FleetSection({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 lg:gap-5">
         {cars.map((car, index) => (
           <CarCard
             key={car.slug}

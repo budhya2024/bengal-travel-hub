@@ -1,0 +1,95 @@
+# ==============================================================================
+# Modern 2027 Robots.txt for SEO, AEO, GEO, SXO & AI Discovery
+# Domain: https://bengaltravellerhub.com/
+# Strategy: Maximize visibility across Traditional Search, AI Search, & Grounding
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. GLOBAL SEARCH & GENERAL CRAWLERS (SEO & SXO Base)
+# ------------------------------------------------------------------------------
+User-agent: *
+Allow: /
+# Allow CSS/JS/Images for proper rendering (Critical for Google SXO & Core Web Vitals)
+Allow: /*.css$
+Allow: /*.js$
+Allow: /*.webp$
+Allow: /*.jpg$
+Allow: /*.png$
+Allow: /*.svg$
+
+# Protect Admin, System & Low-Value Utility Paths (Save Crawl Budget)
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /wp-login.php
+Disallow: /wp-register.php
+Disallow: /cgi-bin/
+Disallow: /?s=
+Disallow: /search/
+Disallow: /*?replytocom
+Disallow: /trackback/
+Disallow: /xmlrpc.php
+
+# ------------------------------------------------------------------------------
+# 2. TRADITIONAL SEARCH ENGINE BOTS (Explicit Full Access)
+# ------------------------------------------------------------------------------
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-Video
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: Yandex
+Allow: /
+
+# ------------------------------------------------------------------------------
+# 3. AI SEARCH, CITATION & GROUNDING BOTS (AEO & GEO Priority)
+# Allow these so your site gets cited in ChatGPT Search, Perplexity, Claude & Gemini
+# ------------------------------------------------------------------------------
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# ------------------------------------------------------------------------------
+# 4. AI MODEL TRAINING BOTS (2027 Shared Policy & Direct Bots)
+# Currently ALLOWED to maximize brand entity recognition & AI recommendations.
+# (Note: Change 'Allow: /' to 'Disallow: /' below if you ever want to opt out of AI training)
+# ------------------------------------------------------------------------------
+User-agent: __usage_ai-training
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# ------------------------------------------------------------------------------
+# 5. SITEMAP & CRAWL DISCOVERY
+# ------------------------------------------------------------------------------
+Sitemap: https://bengaltravellerhub.com/sitemap.xml

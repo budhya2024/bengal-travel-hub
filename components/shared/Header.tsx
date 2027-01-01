@@ -115,7 +115,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative inline-flex items-center px-4 text-sm font-medium tracking-wide transition-colors ${active
+                    className={`relative inline-flex items-center px-4 text-sm font-medium uppercase tracking-wide transition-colors ${active
                       ? "bg-neutral-900/90 font-semibold text-white"
                       : "text-zinc-200/90 hover:bg-neutral-900/60 hover:text-white"
                       }`}
@@ -129,7 +129,7 @@ export default function Header({ onOpenEnquiry }: HeaderProps) {
             <div className="ml-4 flex items-stretch">
               <a
                 href={toTelHref(phone)}
-                className="hidden items-center gap-2 border-l border-neutral-800/80 px-4 text-xs font-semibold tracking-wide text-zinc-200 transition-colors hover:text-white xl:inline-flex"
+                className="hidden items-center gap-2 border-l border-neutral-800/80 px-4 text-sm font-semibold tracking-wide text-zinc-200 transition-colors hover:text-white xl:inline-flex"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-amber-600">
                   <Phone className="h-3.5 w-3.5" />

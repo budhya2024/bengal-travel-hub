@@ -20,7 +20,7 @@ export default function FloatingContactButtons() {
   return (
     <div
       aria-label="Quick contact actions"
-      className="fixed bottom-4 right-4 z-40 flex flex-col items-center gap-3 sm:bottom-6 sm:right-6 sm:gap-3.5"
+      className="fixed bottom-16 right-4 z-40 flex flex-col items-center gap-3 sm:bottom-20 sm:right-6 sm:gap-3.5"
     >
       {/* WhatsApp Button */}
       <a

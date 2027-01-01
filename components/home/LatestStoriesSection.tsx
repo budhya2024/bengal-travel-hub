@@ -42,7 +42,7 @@ export default function LatestStoriesSection({
               </Link>
               <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center gap-2.5 text-xs">
-                  <span className="rounded-md bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">
+                  <span className="rounded-full bg-primary  px-2 py-0.5 font-semibold text-white">
                     {post.category}
                   </span>
                   <span className="text-slate-500">{post.readTime}</span>

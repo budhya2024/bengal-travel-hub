@@ -26,8 +26,8 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
         }`}
     >
       <div className="container">
-        {/* Left Intro Column */}
-        <div className="mb-8 max-w-xl">
+        {/* Intro Column */}
+        <div className="mx-auto mb-8 max-w-xl text-center">
 
           <h2 id="faq-heading" className="section-heading sm:text-4xl sm:leading-[1.15]">
             Frequently Asked Questions
@@ -42,7 +42,7 @@ export default function FaqSection({ variant = "home" }: FaqSectionProps) {
         </div>
 
         {/* Accordion Dropdown List */}
-        <div className="max-w-4xl space-y-3">
+        <div className="mx-auto max-w-4xl space-y-3">
           {faqList.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
